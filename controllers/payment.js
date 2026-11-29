@@ -13,4 +13,18 @@ module.exports.createCashfreeOrder = async(req,res)=>{
         req.flash("error","You are not authorized to meke this payment.");
         return res.redirect("/listings");
     }
+    if(booking.paymentStatus === "paid"){
+        req.flash("error","Payment is already completed.");
+        return res.redirect(`/bookings/${booking._id}`);
+    }
+    if(booking.status !== "pending"){
+        req.flash("error", "this is booking is not available for the payment");
+        return res.redirect("/listings");
+    }
+    const user = booking.user;
+    if(!user.email || !user.phone || !user.fullName){
+        req.flash("error","Please is complete your profile before payment!");
+        return res.redirect(`/bookings/${booking._id}`);
+    }
+    
 };
