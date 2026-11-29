@@ -26,10 +26,15 @@ module.exports.createCashfreeOrder = async(req,res)=>{
         req.flash("error","Please is complete your profile before payment!");
         return res.redirect(`/bookings/${booking._id}`);
     }
+    const amount = Number(booking.totalPrice);
+    if(!Number.isFinite(amount) || amount<=0){
+        req.flash("error","Invalid paymnet amount!");
+        return res.redirect(`/bookings/${booking._id}`);
+    }
     const orderId = `order_${booking._id}_${Date.now()}`;
     const request = {
         order_id : orderId,
-        order_amount:Number(booking.totalPrice.toFixed(2)),
+        order_amount:Number(amount.toFixed(2)),
         order_currency:"INR",
         customer_details :{
             customer_id:booking.user._id.toString(),
@@ -41,4 +46,14 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             return_url: `http://localhost:8080/payment/verify?order_id=${orderId}`,
         },
     };
+    const response = await cashfree.PGCreateOrder(request);
+    const cashfreeOrder = response.data;
+
+    booking.cashfreeOrderId = cashfreeOrder.order_id;
+    await Booking.save();
+    res.json({
+        success:true,
+        paymentSessionId:cashfreeOrder.payment_session_id,
+        orderId:cashfreeOrder.order_id,
+    });
 };
