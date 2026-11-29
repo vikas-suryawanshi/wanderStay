@@ -26,5 +26,19 @@ module.exports.createCashfreeOrder = async(req,res)=>{
         req.flash("error","Please is complete your profile before payment!");
         return res.redirect(`/bookings/${booking._id}`);
     }
-    
+    const orderId = `order_${booking._id}_${Date.now()}`;
+    const request = {
+        order_id : orderId,
+        order_amount:Number(booking.totalPrice.toFixed(2)),
+        order_currency:"INR",
+        customer_details :{
+            customer_id:booking.user._id.toString(),
+            customer_name:booking.user.fullName,
+            customer_email:booking.user.email,
+            customer_phone:booking.user.phone,
+        },
+        order_meta:{
+            return_url: `http://localhost:8080/payment/verify?order_id=${orderId}`,
+        },
+    };
 };
