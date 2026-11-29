@@ -1,3 +1,4 @@
+const { string } = require("joi");
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
@@ -41,6 +42,18 @@ const bookingSchema = new Schema({
         enum:["pending","confirmed","cancelled","completed"],
         default:"pending",
     },
+    paymentStatus:{
+        type:String,
+        enum:["pending","success","failed","refunded"],
+        default:"pending",
+    },
+    cashfreeOrderId:{
+        type:String,
+        default:null,
+    },
+    cashfreePaymentId:{
+        
+    }
 
 },{timestamps:true});
 
