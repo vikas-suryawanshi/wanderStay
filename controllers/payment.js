@@ -43,17 +43,29 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             customer_phone:booking.user.phone,
         },
         order_meta:{
-            return_url: `http://localhost:8080/payment/verify?order_id=${orderId}`,
+            return_url: `http://localhost:8080/payment/verify?order_id={order_id}`,
         },
     };
-    const response = await cashfree.PGCreateOrder(request);
+    let response;
+    try{
+        response = await cashfree.PGCreateOrder(request);
+    }catch(error){
+        console.error(
+            "Cashfree Order Error:",
+            error.response?.data || error.message
+        );
+        return res.status(502).json({
+            success:false,
+            message:"Unable to initiate payment. Please try again!",
+        });
+    };
     const cashfreeOrder = response.data;
 
     booking.cashfreeOrderId = cashfreeOrder.order_id;
-    await Booking.save();
+    await booking.save();
     res.json({
         success:true,
         paymentSessionId:cashfreeOrder.payment_session_id,
         orderId:cashfreeOrder.order_id,
     });
-};
+}
