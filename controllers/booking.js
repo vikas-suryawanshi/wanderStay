@@ -67,8 +67,9 @@ module.exports.createBooking = async(req,res)=>{
         checkIn:checkIn,
         checkOut:checkOut,
         guests: guests,
-        totalPrice: totalPrice
-
+        totalPrice: totalPrice,
+        status:"pending",
+        paymentStatus:"pending",
     })
     await booking.save();
     await Notification.create({
