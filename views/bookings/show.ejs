@@ -44,11 +44,19 @@
                     <small>Total Price</small>
                     <strong>&#8377; <%= booking.totalPrice.toLocaleString("en-IN") %></strong>
                 </span>
+                <span class="myBooking-status <%= booking.paymentStatus%>">
+                    Payment Status: <%= booking.paymentStatus%>
+                </span>
                 <span class="myBooking-status <%= booking.status%>">
                     Status: <%= booking.status%>
                 </span>
                 <% if(booking.user && currUser._id.equals(booking.user._id)) {%>
                     <div class="guest-actions">
+                        <% if(booking.paymentStatus === "pending" || booking.status === "pending") {%>
+                            <form action="/payment" method="post">
+                                
+                            </form>
+                        <% } %>
                         <% if(booking.status === "pending" || booking.status === "confirmed") {%>
                             <form method="post" action="/bookings/<%= booking._id %>/cancel">
                                 <button class="btn btn-danger">Cancel</button>
