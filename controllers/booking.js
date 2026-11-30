@@ -72,20 +72,8 @@ module.exports.createBooking = async(req,res)=>{
         paymentStatus:"pending",
     })
     await booking.save();
-    await Notification.create({
-        recipient:user,
-        type:"booking",
-        message:"Your reservation has been succesfully created. Thank you for choosing wanderStay!",
-        link:`/bookings/${booking._id}`,
-    });
-    await Notification.create({
-        recipient:listing.owner._id,
-        type:"booking",
-        message:"New booking request recived. Please review the details!",
-        link:`/host/bookings/${booking._id}`
-    });
-    req.flash("success","Your reservation has been confirmed by succesfully.");
-    return res.redirect(`/listings/${req.params.id}`);
+    req.flash("success","Booking created! Please complete your payment.");
+    return res.redirect(`/bookings/${booking._id}`);
 }
 
 module.exports.myBookings = async(req,res)=>{
