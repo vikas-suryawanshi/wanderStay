@@ -35,6 +35,7 @@ const profileRouter = require("./routes/profile.js");
 const hostRouter = require("./routes/host.js");
 const notificationRouter = require("./routes/notification.js");
 const recommendationRouter = require("./routes/recommendation.js");
+const paymentRouter = require("./routes/payment.js");
 // express sesion
 const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
@@ -105,6 +106,7 @@ app.use("/",profileRouter);
 app.use("/",hostRouter);
 app.use("/",notificationRouter);
 app.use("/",recommendationRouter);
+app.use("/",paymentRouter);
 
 // page not found middleware
 app.use((req,res,next)=>{
