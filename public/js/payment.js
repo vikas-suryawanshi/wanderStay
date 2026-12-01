@@ -1,4 +1,3 @@
-const { Cashfree } = require("cashfree-pg");
 
 const paymentForm = document.getElementById("cashfree-payment-form");
 
@@ -14,14 +13,26 @@ if(paymentForm){
         payButton.disabled = true;
         payButton.innerText = "Processing...";
         try{
-            const response = await fetch(paymentForm.ariaDescription, {
-                method: "post",
+            const response = await fetch(paymentForm.action, {
+                method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
                 },
                 body: new URLSearchParams(new FormData(paymentForm))
             });
-            
+            const data = await response.json();
+            if(!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to create payment order.");
+            }
+            await cashfree.checkout({
+                paymentSessionId: data.paymentSessionId,
+                redirectTarget: "_self"
+            });
+        } catch(error) {
+            console.error("Payment Error:", error);
+            alert(error.message || "Something went wrong. Please try again.");
+            payButton.disabled = false;
+            payButton.innerText = "Pay Now";
         }
-    })
+    });
 }
