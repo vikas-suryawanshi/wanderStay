@@ -69,3 +69,82 @@ module.exports.createCashfreeOrder = async(req,res)=>{
         orderId:cashfreeOrder.order_id,
     });
 }
+
+module.exports.verifyCashfreePayment = async(req,res) => {
+    const { order_id } = req.query;
+
+    if(!order_id) {
+        req.flash("error", "Invalid payment order.");
+        return res.redirect("/bookings");
+    }
+
+    const booking = await Booking.findOne({
+        cashfreeOrderId: order_id
+    });
+
+    if(!booking) {
+        req.flash("error", "Booking not found.");
+        return res.redirect("/bookings");
+    }
+
+    if(booking.user.toString() !== req.user._id.toString()) {
+        req.flash("error", "You are not authorized to verify this payment.");
+        return res.redirect("/bookings");
+    }
+
+    if(booking.paymentStatus === "paid") {
+        return res.redirect(`/bookings/${booking._id}`);
+    }
+
+    try {
+        const orderResponse = await cashfree.PGFetchOrder(order_id);
+        const order = orderResponse.data;
+
+        if(order.order_status !== "PAID") {
+            req.flash("error", "Payment is not completed yet. Please try again.");
+            return res.redirect(`/bookings/${booking._id}`);
+        }
+
+        const paymentsResponse = await cashfree.PGOrderFetchPayments(order_id);
+
+        const successfulPayment = paymentsResponse.data.find(
+            payment => payment.payment_status === "SUCCESS"
+        );
+
+        if(!successfulPayment) {
+            req.flash("error", "Successful payment could not be verified.");
+            return res.redirect(`/bookings/${booking._id}`);
+        }
+
+        const expectedAmount = Math.round(Number(booking.totalPrice) * 100);
+        const paidAmount = Math.round(Number(order.order_amount) * 100);
+        const transactionAmount = Math.round(
+            Number(successfulPayment.payment_amount)*100
+        );
+        if(
+            expectedAmount !== paidAmount || expectedAmount!== transactionAmount ||
+            order.order_currency !== "INR"
+        ) {
+            req.flash("error", "Payment amount verification failed.");
+            return res.redirect(`/bookings/${booking._id}`);
+        }
+
+        booking.paymentStatus = "paid";
+        booking.status = "confirmed";
+        booking.cashfreePaymentId = String(successfulPayment.cf_payment_id);
+
+        await booking.save();
+
+        req.flash("success", "Payment successful! Your booking is confirmed.");
+        return res.redirect(`/bookings/${booking._id}`);
+
+    } catch(error) {
+        console.error(
+            "Cashfree Payment Verification Error:",
+            error.response?.data || error.message
+        );
+
+        req.flash("error", "Unable to verify payment right now. Please try again.");
+        return res.redirect(`/bookings/${booking._id}`);
+    }
+};
