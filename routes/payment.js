@@ -7,4 +7,6 @@ const paymentController = require("../controllers/payment.js");
 router.route("/payment")
 .post(isLoggedIn,wrapAsync(paymentController.createCashfreeOrder));
 
+router.route("/payment/verify")
+.get(isLoggedIn,wrapAsync(paymentController.verifyCashfreePayment));
 module.exports = router;
