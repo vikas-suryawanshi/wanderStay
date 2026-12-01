@@ -53,7 +53,7 @@
                 <% if(booking.user && currUser._id.equals(booking.user._id)) {%>
                     <div class="guest-actions">
                         <% if(booking.paymentStatus === "pending" && booking.status === "pending") {%>
-                            <form action="/payment" method="post">
+                            <form id="cashfree-payment-form" action="/payment" method="post">
                                 <input type="hidden" name="bookingId" value="<%= booking._id%>">
                                 <button type="submit" class="btn btn-success">
                                     Pay Now
