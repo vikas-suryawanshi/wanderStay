@@ -163,3 +163,28 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         return res.redirect(`/bookings/${booking._id}`);
     }
 };
+
+
+module.exports.cashfreeWebhook = async (req, res) => {
+    const signature = req.headers["x-webhook-signature"];
+    const timestamp = req.headers["x-webhook-timestamp"];
+
+    if (!signature || !timestamp || !req.rawBody) {
+        return res.status(400).send("Missing webhook data.");
+    }
+    try {
+        const webhookEvent = cashfree.PGVerifyWebhookSignature(
+            signature,
+            req.rawBody,
+            timestamp
+        );
+
+        console.log("Verified Cashfree Webhook:", webhookEvent);
+
+        return res.status(200).json({ received: true });
+
+    } catch (error) {
+        console.error("Webhook Signature Verification Failed:", error.message);
+        return res.status(400).send("Invalid webhook signature.");
+    }
+};
