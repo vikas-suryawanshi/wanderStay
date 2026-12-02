@@ -6,30 +6,42 @@ module.exports.createCashfreeOrder = async(req,res)=>{
     const booking = await Booking.findById(bookingId).populate("user").populate("listing");
 
     if(!booking){
-        req.flash("error","Booking not found.");
-        return res.redirect("/listings");
+        return res.status(404).json({
+            success:false,
+            message: "Booking not found."
+        });
     }
     if(booking.user._id.toString() !== req.user._id.toString()){
-        req.flash("error","You are not authorized to meke this payment.");
-        return res.redirect("/listings");
+        return res.status(403).json({
+            success:false,
+            message:"You are not authorized to make this payment."
+        });
     }
     if(booking.paymentStatus === "paid"){
-        req.flash("error","Payment is already completed.");
-        return res.redirect(`/bookings/${booking._id}`);
+        return res.status(409).json({
+            success:false,
+            message: "Payment is already completed."
+        })
     }
     if(booking.status !== "pending"){
-        req.flash("error", "this is booking is not available for the payment");
-        return res.redirect("/listings");
+        return res.status(409).json({
+            success: false,
+            message:"This booking is not available for payment."
+        });
     }
     const user = booking.user;
     if(!user.email || !user.phone || !user.fullName){
-        req.flash("error","Please is complete your profile before payment!");
-        return res.redirect(`/bookings/${booking._id}`);
+        return res.status(400).json({
+            success:false,
+            message:"Please complete your profile before payment."
+        })
     }
     const amount = Number(booking.totalPrice);
     if(!Number.isFinite(amount) || amount<=0){
-        req.flash("error","Invalid paymnet amount!");
-        return res.redirect(`/bookings/${booking._id}`);
+        return res.status(400).json({
+            success:false,
+            message: "Invalid payment amount."
+        });
     }
     const orderId = `order_${booking._id}_${Date.now()}`;
     const request = {
