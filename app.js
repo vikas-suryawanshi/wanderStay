@@ -14,6 +14,7 @@ app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
 app.use(express.static(path.join(__dirname,"public")));
 app.use(express.urlencoded({extended:true}));
+app.use(express.json({verify: (req,res,buf)=> {req.rawBody = buf.toString("utf-8")}}));
 // method override require
 const methodOveride=require("method-override");
 app.use(methodOveride("_method"));
