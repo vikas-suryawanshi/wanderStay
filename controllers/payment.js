@@ -43,6 +43,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             message: "Invalid payment amount."
         });
     }
+    const paymentExpiry = new Date(Date.now() + 15 * 60 * 1000);
     const orderId = `order_${booking._id}_${Date.now()}`;
     const request = {
         order_id : orderId,
@@ -54,6 +55,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             customer_email:booking.user.email,
             customer_phone:booking.user.phone,
         },
+        order_expiry_time: paymentExpiry.toISOString(),
         order_meta:{
             return_url: `http://localhost:8080/payment/verify?order_id={order_id}`,
         },
@@ -74,7 +76,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
     const cashfreeOrder = response.data;
 
     booking.cashfreeOrderId = cashfreeOrder.order_id;
-    booking.paymentExpiry = new Date(Date.now() + 15 * 60 * 1000);
+    booking.paymentExpiry = paymentExpiry;
     await booking.save();
     res.json({
         success:true,
