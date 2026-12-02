@@ -46,9 +46,34 @@ const completeExpireBookings = async ()=>{
         }
 };
 
+const expirePendingBookings = async () => {
+    try {
+        const result = await Booking.updateMany(
+            {
+                status: "pending",
+                paymentStatus: "pending",
+                paymentExpiry: {
+                    $lte: new Date()
+                }
+            },
+            {
+                $set: {
+                    status: "cancelled"
+                }
+            }
+        );
+
+        console.log(`${result.modifiedCount} pending bookings expired.`);
+    } catch(err) {
+        console.log("Pending booking expiry error:", err);
+    }
+};
+
 const startBookingSchedular = () =>{
     completeExpireBookings();
     cron.schedule("5 0 * * *",completeExpireBookings);
+    expirePendingBookings();
+    cron.schedule("*/5 * * * *",expirePendingBookings);
 }
 
 module.exports = startBookingSchedular;
