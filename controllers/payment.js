@@ -74,6 +74,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
     const cashfreeOrder = response.data;
 
     booking.cashfreeOrderId = cashfreeOrder.order_id;
+    booking.paymentExpiry = new Date(Date.now() + 15 * 60 * 1000);
     await booking.save();
     res.json({
         success:true,
