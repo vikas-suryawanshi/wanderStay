@@ -48,10 +48,18 @@ module.exports.createBooking = async(req,res)=>{
 
     let existingBookings = await Booking.find({
         listing: req.params.id,
-        status:{
-            $ne: "cancelled",
-        }
-    })
+        $or: [
+            {
+                status:"confirmed"
+            },
+            {
+                status:"pending",
+                paymentExpiry: {
+                    $gt: new Date()
+                }
+            }
+        ]
+    });
     for(const booking of existingBookings){
         if(!(booking.checkOut<=checkIn || checkOut<=booking.checkIn)){
             req.flash("error","These dates are not available. Please select different dates.");
