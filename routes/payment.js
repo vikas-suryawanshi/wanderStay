@@ -9,4 +9,8 @@ router.route("/payment")
 
 router.route("/payment/verify")
 .get(isLoggedIn,wrapAsync(paymentController.verifyCashfreePayment));
+
+router.route("/payment/webhook")
+.post(wrapAsync(paymentController.cashfreeWebhook));
+
 module.exports = router;
