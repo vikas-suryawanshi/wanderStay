@@ -208,7 +208,40 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 message:"Booking not found.",
             });
         }
-        return res.status(200).json({ received: true });
+        const expectedAmount = Math.round(Number(booking.totalPrice) * 100);
+        const receivedAmount = Math.round(Number(paymentAmount) * 100);
+
+        if (
+            !Number.isFinite(receivedAmount) ||
+            expectedAmount !== receivedAmount
+        ) {
+            console.log("Payment amount mismatch!");
+
+            return res.status(400).json({
+                received: false,
+                message: "Payment amount mismatch."
+            });
+        }
+        if (
+            booking.status !== "pending" ||
+            booking.paymentStatus !== "pending"
+        ) {
+            console.log("Booking is not eligible for confirmation.");
+
+            return res.status(200).json({
+            received: true,
+            message: "Booking already processed or cancelled."
+        });
+    }
+
+    booking.paymentStatus = "paid";
+    booking.status = "confirmed";
+    booking.cashfreePaymentId = String(paymentId);
+
+    await booking.save();
+
+    console.log("Booking confirmed successfully:", booking._id);
+    return res.status(200).json({ received: true });
 
     } catch (error) {
         console.error("Webhook Signature Verification Failed:", error.message);
