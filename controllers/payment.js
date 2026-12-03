@@ -49,7 +49,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             message: "Invalid payment amount."
         });
     }
-    const paymentExpiry = new Date(Date.now() + 15 * 60 * 1000);
+    const paymentExpiry = booking.paymentExpiry || new Date(Date.now() + 15 * 60 * 1000);
     const orderId = `order_${booking._id}_${Date.now()}`;
     const request = {
         order_id : orderId,
