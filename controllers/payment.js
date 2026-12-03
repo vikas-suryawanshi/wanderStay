@@ -180,6 +180,17 @@ module.exports.cashfreeWebhook = async (req, res) => {
         );
 
         console.log("Verified Cashfree Webhook:", webhookEvent);
+        const event = webhookEvent.object;
+        const eventType = event.type;
+        const orderId = event.data?.order?.order_id;
+        const paymentId = event.data?.payment?.cf_payment_id;
+        const paymentStatus = event.data?.payment?.payment_status;
+        const paymentAmount = event.data?.payment?.payment_amount;
+        console.log("Event Type:", event.type);
+        console.log("Event Data:", event.data);
+        console.log("Payment Status:", paymentStatus);
+        console.log("Payment Id:", paymentId);
+        console.log("Paymnet Amount:", paymentAmount);
 
         return res.status(200).json({ received: true });
 
