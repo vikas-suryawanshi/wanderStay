@@ -1,5 +1,6 @@
 const { string } = require("joi");
 const mongoose = require("mongoose");
+const cashfree = require("../config/cashfree");
 const Schema = mongoose.Schema;
 
 const bookingSchema = new Schema({
@@ -62,6 +63,15 @@ const bookingSchema = new Schema({
 
 },{timestamps:true});
 
+bookingSchema.index(
+    {cashfreePaymentId:1},
+    {
+        unique:true,
+        partialFilterExpression:{
+            cashfreePaymentId: {$tpe:"string"}
+        }
+    }
+);
 const Booking = new mongoose.model("Booking",bookingSchema);
 
 module.exports = Booking;
