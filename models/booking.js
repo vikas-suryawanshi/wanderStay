@@ -52,6 +52,10 @@ const bookingSchema = new Schema({
         type:String,
         default:null,
     },
+    cashfreeOrderIds:{
+        type:[String],
+        default:[],
+    },
     cashfreePaymentId:{
         type:String,
         default:null,
