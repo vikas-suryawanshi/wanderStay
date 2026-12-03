@@ -191,7 +191,23 @@ module.exports.cashfreeWebhook = async (req, res) => {
         console.log("Payment Status:", paymentStatus);
         console.log("Payment Id:", paymentId);
         console.log("Paymnet Amount:", paymentAmount);
+        if(
+            eventType !== "PAYMENT_SUCCESS_WEBHOOK" || paymentStatus !== "SUCCESS"
+        ){
+            return res.status(200).json({
+                success:true,
+                message:"event ignored.",
+            });
+        }
 
+        const booking =  await Booking.findOne({cashfreeOrderId: orderId});
+        if(!booking){
+            console.log("Booking not found for order id:",orderId);
+            return res.status(200).json({
+                received:true,
+                message:"Booking not found.",
+            });
+        }
         return res.status(200).json({ received: true });
 
     } catch (error) {
