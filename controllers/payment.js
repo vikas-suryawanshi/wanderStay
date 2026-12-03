@@ -144,11 +144,32 @@ module.exports.verifyCashfreePayment = async(req,res) => {
             return res.redirect(`/bookings/${booking._id}`);
         }
 
-        booking.paymentStatus = "paid";
-        booking.status = "confirmed";
-        booking.cashfreePaymentId = String(successfulPayment.cf_payment_id);
+        const updatedBooking = await Booking.findOneAndUpdate(
+            {
+                _id: booking._id,
+                status: "pending",
+                paymentStatus: "pending"
+            },
+            {
+                $set: {
+                    paymentStatus: "paid",
+                    status: "confirmed",
+                    cashfreePaymentId: String(successfulPayment.cf_payment_id)
+                }
+            },
+            { new: true }
+        );
 
-        await booking.save();
+        if (!updatedBooking) {
+            const latestBooking = await Booking.findById(booking._id);
+
+            if (latestBooking?.paymentStatus === "paid") {
+                return res.redirect(`/bookings/${booking._id}`);
+            }
+
+            req.flash("error", "Booking is no longer eligible for confirmation.");
+            return res.redirect(`/bookings/${booking._id}`);
+        }
 
         req.flash("success", "Payment successful! Your booking is confirmed.");
         return res.redirect(`/bookings/${booking._id}`);
@@ -222,26 +243,31 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 message: "Payment amount mismatch."
             });
         }
-        if (
-            booking.status !== "pending" ||
-            booking.paymentStatus !== "pending"
-        ) {
-            console.log("Booking is not eligible for confirmation.");
+        const updatedBooking = await Booking.findOneAndUpdate(
+        {
+            _id: booking._id,
+            status: "pending",
+            paymentStatus: "pending"
+        },
+        {
+            $set: {
+                paymentStatus: "paid",
+                status: "confirmed",
+                cashfreePaymentId: String(paymentId)
+            }
+        },
+        { new: true }
+        );
 
+        if (!updatedBooking) {
             return res.status(200).json({
-            received: true,
-            message: "Booking already processed or cancelled."
-        });
-    }
+                received: true,
+                message: "Booking already processed."
+            });
+        }
 
-    booking.paymentStatus = "paid";
-    booking.status = "confirmed";
-    booking.cashfreePaymentId = String(paymentId);
-
-    await booking.save();
-
-    console.log("Booking confirmed successfully:", booking._id);
-    return res.status(200).json({ received: true });
+        console.log("Booking confirmed successfully:", booking._id);
+        return res.status(200).json({ received: true });
 
     } catch (error) {
         console.error("Webhook Signature Verification Failed:", error.message);
