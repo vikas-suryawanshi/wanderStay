@@ -29,6 +29,12 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             message:"This booking is not available for payment."
         });
     }
+    if(booking.paymentExpiry && booking.payment <= new Date()){
+        return res.status(409).json({
+            success:false,
+            message:"Payment time has expired. Please create a new booking."
+        });
+    }
     const user = booking.user;
     if(!user.email || !user.phone || !user.fullName){
         return res.status(400).json({
