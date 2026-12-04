@@ -255,6 +255,36 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 message: "Payment amount mismatch."
             });
         }
+        if(booking.status === "cancelled" && booking.paymentStatus === "pending"){
+            const refundBooking = await Booking.findOneAndUpdate(
+                {
+                    _id: booking._id,
+                    status: "cancelled",
+                    paymentStatus: "pending"
+                },
+                {
+                    $set: {
+                        paymentStatus: "refund_pending",
+                        cashfreePaymentId: String(paymentId)
+                    }
+                },
+                { new: true }
+            );
+
+            if(!refundBooking){
+                return res.status(200).json({
+                    received: true,
+                    message: "Late payment already processed."
+                });
+            }
+
+            console.log("Late payment detected. Refund required:", booking._id);
+
+            return res.status(200).json({
+                received: true,
+                message: "Late payment recorded for refund."
+            });
+        }
         const updatedBooking = await Booking.findOneAndUpdate(
         {
             _id: booking._id,
