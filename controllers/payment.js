@@ -317,3 +317,14 @@ module.exports.cashfreeWebhook = async (req, res) => {
         return res.status(400).send("Invalid webhook signature.");
     }
 };
+
+module.exports,createCashfreeRefund = async(req,res)=>{
+    const {bookingId} = req.body;
+    const booking = await Booking.findById(bookingId);
+    if(!booking){
+        return res.status(404).json({
+            success:false,
+            message:"Booking not found."
+        })
+    }
+}
