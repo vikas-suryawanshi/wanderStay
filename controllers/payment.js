@@ -265,7 +265,8 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 {
                     $set: {
                         paymentStatus: "refund_pending",
-                        cashfreePaymentId: String(paymentId)
+                        cashfreePaymentId: String(paymentId),
+                        cashfreeRefundOrderId:orderId,
                     }
                 },
                 { new: true }
