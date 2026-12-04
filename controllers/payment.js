@@ -319,7 +319,7 @@ module.exports.cashfreeWebhook = async (req, res) => {
     }
 };
 
-module.exports,createCashfreeRefund = async(req,res)=>{
+module.exports.createCashfreeRefund = async(req,res)=>{
     const {bookingId} = req.body;
     const booking = await Booking.findById(bookingId);
     if(!booking){
@@ -334,7 +334,7 @@ module.exports,createCashfreeRefund = async(req,res)=>{
             message:"This booking is not eligible for refund."
         })
     }
-    if(!booking.cashfreePaymentId || !booking.cashfreeOrderId){
+    if(!booking.cashfreePaymentId || !booking.cashfreeRefundOrderId){
         return res.status(400).json({
             success:false,
             message:"Required refund details are missing!"
@@ -356,4 +356,37 @@ module.exports,createCashfreeRefund = async(req,res)=>{
         refund_note: "Refund for expired booking",
         refund_speed: "STANDARD"
     };
+    let refundResponse;
+
+    try {
+        refundResponse = await cashfree.PGOrderCreateRefund(
+            booking.cashfreeRefundOrderId,
+            refundRequest,
+            undefined,
+            refundId
+        );
+        console.log("Cashfree Refund Response:", refundResponse.data);
+
+        const refundData = refundResponse.data;
+        booking.cashfreeRefundId = refundData.refund_id || refundId;
+        booking.cashfreeRefundStatus = refundData.refund_status;
+        await booking.save();
+
+        return res.status(200).json({
+            success:true,
+            message:"Refund request processed succesfully.",
+            refundId:booking.cashfreeRefundId,
+            refundStatus:booking.cashfreeRefundStatus,
+        })
+    } catch(error) {
+        console.error(
+            "Cashfree Refund Error:",
+            error.response?.data || error.message
+        );
+
+        return res.status(502).json({
+            success:false,
+            message:"Unable to initiate refund. Please try again."
+        });
+    }
 }
