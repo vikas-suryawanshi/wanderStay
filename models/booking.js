@@ -45,7 +45,7 @@ const bookingSchema = new Schema({
     },
     paymentStatus:{
         type:String,
-        enum:["pending","paid","failed","refunded"],
+        enum:["pending","paid","failed","refund_pending","refunded"],
         default:"pending",
     },
     cashfreeOrderId:{
