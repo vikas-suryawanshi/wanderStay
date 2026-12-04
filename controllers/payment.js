@@ -327,4 +327,16 @@ module.exports,createCashfreeRefund = async(req,res)=>{
             message:"Booking not found."
         })
     }
+    if(booking.paymentStatus !== "refund_pending"){
+        return res.status(409).json({
+            success:false,
+            message:"This booking is not eligible for refund."
+        })
+    }
+    if(!booking.cashfreePaymentId || !booking.cashfreeOrderId){
+        return res.status(400).json({
+            success:false,
+            message:"Required refund details are missing!"
+        })
+    }
 }
