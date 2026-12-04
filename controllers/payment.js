@@ -1,5 +1,6 @@
 const Booking = require("../models/booking.js");
 const cashfree = require("../config/cashfree.js");
+const { ref } = require("joi");
 
 module.exports.createCashfreeOrder = async(req,res)=>{
     const {bookingId} = req.body;
@@ -339,4 +340,20 @@ module.exports,createCashfreeRefund = async(req,res)=>{
             message:"Required refund details are missing!"
         })
     }
+    const refundAmount = Number(booking.totalPrice);
+    if(!Number.isFinite(refundAmount) || refundAmount <=0){
+        return res.status(400).json({
+            success:false,
+            message:"Invalid refund amount",
+        });
+    }
+    const refundId =  booking.cashfreeRefundId ||`refund${booking._id}`;
+    booking.cashfreeRefundId = refundId;
+    await booking.save();
+    const refundRequest = {
+        refund_amount: refundAmount,
+        refund_id: refundId,
+        refund_note: "Refund for expired booking",
+        refund_speed: "STANDARD"
+    };
 }
