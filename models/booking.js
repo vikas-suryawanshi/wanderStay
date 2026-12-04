@@ -64,6 +64,10 @@ const bookingSchema = new Schema({
         type:String,
         default:null,
     },
+    cashfreeRefundOrderId:{
+        type:String,
+        default:null,
+    },
     paymentExpiry:{
         type:Date,
         default:null,
