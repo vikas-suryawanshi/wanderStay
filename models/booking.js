@@ -1,6 +1,4 @@
-const { string } = require("joi");
 const mongoose = require("mongoose");
-const cashfree = require("../config/cashfree");
 const Schema = mongoose.Schema;
 
 const bookingSchema = new Schema({
@@ -71,6 +69,10 @@ const bookingSchema = new Schema({
     cashfreeRefundStatus: {
         type: String,
         default: null
+    },
+    cashfreeRefundLock:{
+        type:Boolean,
+        default:false,
     },
     paymentExpiry:{
         type:Date,
