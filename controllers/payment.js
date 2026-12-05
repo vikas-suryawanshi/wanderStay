@@ -322,71 +322,105 @@ module.exports.cashfreeWebhook = async (req, res) => {
 module.exports.createCashfreeRefund = async(req,res)=>{
     const {bookingId} = req.body;
     const booking = await Booking.findById(bookingId);
+
     if(!booking){
         return res.status(404).json({
             success:false,
             message:"Booking not found."
-        })
+        });
     }
+
     if(booking.paymentStatus !== "refund_pending"){
         return res.status(409).json({
             success:false,
             message:"This booking is not eligible for refund."
-        })
+        });
     }
+
     if(!booking.cashfreePaymentId || !booking.cashfreeRefundOrderId){
         return res.status(400).json({
             success:false,
             message:"Required refund details are missing!"
-        })
-    }
-    const refundAmount = Number(booking.totalPrice);
-    if(!Number.isFinite(refundAmount) || refundAmount <=0){
-        return res.status(400).json({
-            success:false,
-            message:"Invalid refund amount",
         });
     }
-    const refundId =  booking.cashfreeRefundId ||`refund${booking._id}`;
-    booking.cashfreeRefundId = refundId;
-    await booking.save();
-    const refundRequest = {
-        refund_amount: refundAmount,
-        refund_id: refundId,
-        refund_note: "Refund for expired booking",
-        refund_speed: "STANDARD"
-    };
-    let refundResponse;
 
-    try {
-        refundResponse = await cashfree.PGOrderCreateRefund(
-            booking.cashfreeRefundOrderId,
+    const refundAmount = Number(booking.totalPrice);
+    if(!Number.isFinite(refundAmount) || refundAmount <= 0){
+        return res.status(400).json({
+            success:false,
+            message:"Invalid refund amount."
+        });
+    }
+    // Atomic refund lock
+    const refundId = booking.cashfreeRefundId || `refund${booking._id}`;
+    const lockedBooking = await Booking.findOneAndUpdate(
+        {
+            _id:bookingId,
+            paymentStatus:"refund_pending",
+            cashfreeRefundLock:false
+        },
+        {
+            $set:{
+                cashfreeRefundLock:true,
+                cashfreeRefundId:refundId
+            }
+        },
+        {new:true}
+    );
+
+    if(!lockedBooking){
+        return res.status(409).json({
+            success:false,
+            message:"Refund is already being processed."
+        });
+    }
+
+    // Create Cashfree refund
+    const refundRequest = {
+        refund_amount:refundAmount,
+        refund_id:refundId,
+        refund_note:"Refund for expired booking",
+        refund_speed:"STANDARD"
+    };
+
+    try{
+        const refundResponse = await cashfree.PGOrderCreateRefund(
+            lockedBooking.cashfreeRefundOrderId,
             refundRequest,
             undefined,
             refundId
         );
-        console.log("Cashfree Refund Response:", refundResponse.data);
-
         const refundData = refundResponse.data;
-        booking.cashfreeRefundId = refundData.refund_id || refundId;
-        booking.cashfreeRefundStatus = refundData.refund_status;
-        await booking.save();
+        lockedBooking.cashfreeRefundId = refundData.refund_id || refundId;
+        lockedBooking.cashfreeRefundStatus = refundData.refund_status;
+        lockedBooking.cashfreeRefundLock = false;
+        await lockedBooking.save();
 
         return res.status(200).json({
             success:true,
-            message: "Refund request processed successfully.",
-            refundId:booking.cashfreeRefundId,
-            refundStatus:booking.cashfreeRefundStatus,
-        })
-    } catch(error) {
+            message:"Refund request processed successfully.",
+            refundId:lockedBooking.cashfreeRefundId,
+            refundStatus:lockedBooking.cashfreeRefundStatus
+        });
+    }catch(error){
         console.error(
             "Cashfree Refund Error:",
             error.response?.data || error.message
         );
 
+        // Release lock for retry using same refund ID
+        await Booking.updateOne(
+            {
+                _id:bookingId,
+                cashfreeRefundId:refundId
+            },
+            {
+                $set:{cashfreeRefundLock:false}
+            }
+        );
         return res.status(502).json({
             success:false,
             message:"Unable to initiate refund. Please try again."
         });
     }
-}
+};
