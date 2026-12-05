@@ -30,7 +30,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             message:"This booking is not available for payment."
         });
     }
-    if(booking.paymentExpiry && booking.payment <= new Date()){
+    if(booking.paymentExpiry && booking.paymentExpiry <= new Date()){
         return res.status(409).json({
             success:false,
             message:"Payment time has expired. Please create a new booking."
@@ -62,7 +62,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             customer_email:booking.user.email,
             customer_phone:booking.user.phone,
         },
-        order_expiry_time: paymentExpiry.toISOString(),
+        order_expiry_time: new Date(Date.now() + 16 * 60 * 1000).toISOString(),
         order_meta:{
             return_url: `http://localhost:8080/payment/verify?order_id={order_id}`,
         },
@@ -374,7 +374,7 @@ module.exports.createCashfreeRefund = async(req,res)=>{
 
         return res.status(200).json({
             success:true,
-            message:"Refund request processed succesfully.",
+            message: "Refund request processed successfully.",
             refundId:booking.cashfreeRefundId,
             refundStatus:booking.cashfreeRefundStatus,
         })

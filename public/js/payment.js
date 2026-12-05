@@ -16,7 +16,8 @@ if(paymentForm){
             const response = await fetch(paymentForm.action, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json"
                 },
                 body: new URLSearchParams(new FormData(paymentForm))
             });
