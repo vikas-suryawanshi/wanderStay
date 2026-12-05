@@ -320,13 +320,19 @@ module.exports.cashfreeWebhook = async (req, res) => {
 };
 
 module.exports.createCashfreeRefund = async(req,res)=>{
-    const {bookingId} = req.body;
-    const booking = await Booking.findById(bookingId);
+    const bookingId = req.params.id;
+    const booking = await Booking.findById(bookingId).populate("listing");
 
     if(!booking){
         return res.status(404).json({
             success:false,
             message:"Booking not found."
+        });
+    }
+    if(!booking.listing.owner.equals(req.user._id)){
+        return res.status(403).json({
+            success:false,
+            message:"You are not authorized to initiate this refund."
         });
     }
 
@@ -357,7 +363,7 @@ module.exports.createCashfreeRefund = async(req,res)=>{
         {
             _id:bookingId,
             paymentStatus:"refund_pending",
-            cashfreeRefundLock:false
+            cashfreeRefundLock:{ $ne : true},
         },
         {
             $set:{
