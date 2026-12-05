@@ -222,6 +222,24 @@ module.exports.cashfreeWebhook = async (req, res) => {
         console.log("Payment Status:", paymentStatus);
         console.log("Payment Id:", paymentId);
         console.log("Paymnet Amount:", paymentAmount);
+
+        // handle refund status
+        if (eventType === "REFUND_STATUS_WEBHOOK") {
+            const refund = event.data?.refund;
+
+            if (!refund) {
+                return res.status(400).json({
+                    received: false,
+                    message: "Refund data missing."
+                });
+            }
+            console.log("Refund Webhook:", refund);
+            return res.status(200).json({
+                received: true,
+                message: "Refund event received."
+            });
+        }
+
         if(
             eventType !== "PAYMENT_SUCCESS_WEBHOOK" || paymentStatus !== "SUCCESS"
         ){
