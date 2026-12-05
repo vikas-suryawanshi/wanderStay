@@ -13,4 +13,7 @@ router.route("/payment/verify")
 router.route("/payment/webhook")
 .post(wrapAsync(paymentController.cashfreeWebhook));
 
+router.route("/payment/refund/:id")
+.post(isLoggedIn,wrapAsync(paymentController.createCashfreeRefund));
+
 module.exports = router;
