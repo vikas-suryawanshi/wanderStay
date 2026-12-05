@@ -224,19 +224,37 @@ module.exports.cashfreeWebhook = async (req, res) => {
         console.log("Paymnet Amount:", paymentAmount);
 
         // handle refund status
-        if (eventType === "REFUND_STATUS_WEBHOOK") {
+        if (eventType === "REFUND_STATUS_WEBHOOK" || eventType === "AUTO_REFUND_STATUS_WEBHOOK") {
             const refund = event.data?.refund;
-
-            if (!refund) {
+            const refundId = refund?.refund._id;
+            const refundOrderId = event.data?.order?.order_id;
+            const refundStatus = refund?.refund_status;
+            if (!refund || !refundId || !refundOrderId || !refundStatus) {
                 return res.status(400).json({
                     received: false,
-                    message: "Refund data missing."
+                    message: "Invalid refund webhook data."
                 });
             }
-            console.log("Refund Webhook:", refund);
+            const updateFields = {cashfreeRefundStatus:refundStatus};
+            if(refundStatus === "SUCCESS"){
+                updateFields.paymentStatus = "refunded";
+            }
+            const updateBooking = await Booking.findOneAndUpdate(
+                {
+                    cashfreeRefundOrderId:refundOrderId,
+                    cashfreeRefundId:refundId,
+                },
+                {
+                    $set:updateFields,
+                },
+                {new:true},
+            );
+            if(!updateBooking){
+                console.log("Booking not found for refund:", refundId);
+            }
             return res.status(200).json({
                 received: true,
-                message: "Refund event received."
+                message: "Refund status processed."
             });
         }
 
