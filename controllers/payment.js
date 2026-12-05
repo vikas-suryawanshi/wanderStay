@@ -83,7 +83,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
     const cashfreeOrder = response.data;
 
     booking.cashfreeOrderId = cashfreeOrder.order_id;
-    if(!booking.cashfreeOrderIds.includes(booking.cashfreeOrder.order_id)){
+    if(!booking.cashfreeOrderIds.includes(cashfreeOrder.order_id)){
         booking.cashfreeOrderIds.push(cashfreeOrder.order_id);
     }
     booking.paymentExpiry = paymentExpiry;

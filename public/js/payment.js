@@ -21,6 +21,8 @@ if(paymentForm){
                 },
                 body: new URLSearchParams(new FormData(paymentForm))
             });
+            console.log("Response Status:", response.status);
+            console.log("Response URL:", response.url);
             const data = await response.json();
             if(!response.ok || !data.success) {
                 throw new Error(data.message || "Unable to create payment order.");
