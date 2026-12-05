@@ -86,7 +86,7 @@ bookingSchema.index(
     {
         unique:true,
         partialFilterExpression:{
-            cashfreePaymentId: {$tpe:"string"}
+            cashfreePaymentId: {$type:"string"}
         }
     }
 );

@@ -226,10 +226,10 @@ module.exports.cashfreeWebhook = async (req, res) => {
         // handle refund status
         if (eventType === "REFUND_STATUS_WEBHOOK" || eventType === "AUTO_REFUND_STATUS_WEBHOOK") {
             const refund = event.data?.refund;
-            const refundId = refund?.refund._id;
+            const refundId = refund?.refund_id;
             const refundOrderId = event.data?.order?.order_id;
-            const refundStatus = refund?.refund_status;
-            if (!refund || !refundId || !refundOrderId || !refundStatus) {
+            const refundStatus = refund?.refund_status?.toUpperCase();
+            if (!refund || !refundOrderId || !["PENDING","SUCCESS","FAILED"].includes(refundStatus)) {
                 return res.status(400).json({
                     received: false,
                     message: "Invalid refund webhook data."
@@ -243,6 +243,7 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 {
                     cashfreeRefundOrderId:refundOrderId,
                     cashfreeRefundId:refundId,
+                    paymentStatus: { $ne: "refunded"}
                 },
                 {
                     $set:updateFields,
@@ -427,10 +428,9 @@ module.exports.createCashfreeRefund = async(req,res)=>{
 
     try{
         const refundResponse = await cashfree.PGOrderCreateRefund(
+            "2023-08-01",
             lockedBooking.cashfreeRefundOrderId,
             refundRequest,
-            undefined,
-            refundId
         );
         const refundData = refundResponse.data;
         lockedBooking.cashfreeRefundId = refundData.refund_id || refundId;
