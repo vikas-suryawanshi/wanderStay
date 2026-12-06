@@ -276,7 +276,12 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 {cashfreeOrderId:orderId},
                 ]
             }
-        );
+        ).populate({
+            path:"listing",
+            populate:{
+                path:"owner",
+            },
+        });
         if(!booking){
             console.log("Booking not found for order id:",orderId);
             return res.status(200).json({
