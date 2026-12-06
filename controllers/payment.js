@@ -369,7 +369,13 @@ module.exports.cashfreeWebhook = async (req, res) => {
             message:"Your payment was successful and your booking is confirmed.",
             link:`/bookings/${updatedBooking._id}`,
         });
-        return res.status(200).json({ received: true });
+        // host notification
+        await Notification.create({
+            recipient:updatedBooking.listing.owner._id,
+            type:"booking",
+            message:"A guest has successful complete payment for a booking.",
+            link:`/host/bookings/${updatedBooking._id}`,
+        });
 
     } catch (error) {
         console.error("Webhook Signature Verification Failed:", error.message);
