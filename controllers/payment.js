@@ -362,7 +362,13 @@ module.exports.cashfreeWebhook = async (req, res) => {
             });
         }
 
-        console.log("Booking confirmed successfully:", booking._id);
+        // guest notification
+        await Notification.create({
+            recipient:updatedBooking.user,
+            type:"booking",
+            message:"Your payment was successful and your booking is confirmed.",
+            link:`/bookings/${updatedBooking._id}`,
+        });
         return res.status(200).json({ received: true });
 
     } catch (error) {
