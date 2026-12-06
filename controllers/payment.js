@@ -380,6 +380,13 @@ module.exports.createCashfreeRefund = async(req,res)=>{
         });
     }
 
+    const existingRefundStatus = booking.cashfreeRefundStatus?.toUpperCase();
+    if(existingRefundStatus === "PENDING" || existingRefundStatus === "SUCCESS"){
+        return res.status(409).json({
+            success:false,
+            message:"A refund has already been initiated for this booking."
+        });
+    }
     if(!booking.cashfreePaymentId || !booking.cashfreeRefundOrderId){
         return res.status(400).json({
             success:false,
@@ -395,17 +402,20 @@ module.exports.createCashfreeRefund = async(req,res)=>{
         });
     }
     // Atomic refund lock
-    const refundId = booking.cashfreeRefundId || `refund${booking._id}`;
+    const refundId = existingRefundStatus === "FAILED"? `refund${booking._id}${Date.now()}`:booking.cashfreeRefundId || `refund${booking._id}`;
+
     const lockedBooking = await Booking.findOneAndUpdate(
         {
             _id:bookingId,
             paymentStatus:"refund_pending",
             cashfreeRefundLock:{ $ne : true},
+            cashfreeRefundStatus: existingRefundStatus || null
         },
         {
             $set:{
                 cashfreeRefundLock:true,
-                cashfreeRefundId:refundId
+                cashfreeRefundId:refundId,
+                cashfreeRefundStatus:"PENDING",
             }
         },
         {new:true}
@@ -450,7 +460,7 @@ module.exports.createCashfreeRefund = async(req,res)=>{
             error.response?.data || error.message
         );
 
-        // Release lock for retry using same refund ID
+        // Release lock, but keep PENDING status to prevent duplicate refunds
         await Booking.updateOne(
             {
                 _id:bookingId,
