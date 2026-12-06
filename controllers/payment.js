@@ -348,7 +348,12 @@ module.exports.cashfreeWebhook = async (req, res) => {
             }
         },
         { new: true }
-        );
+        ).populate({
+            path:"listing",
+            populate:{
+                path:"owner",
+            },
+        });
 
         if (!updatedBooking) {
             return res.status(200).json({
