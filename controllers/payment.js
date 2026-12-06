@@ -229,7 +229,7 @@ module.exports.cashfreeWebhook = async (req, res) => {
             const refundId = refund?.refund_id;
             const refundOrderId = event.data?.order?.order_id;
             const refundStatus = refund?.refund_status?.toUpperCase();
-            if (!refund || !refundOrderId || !["PENDING","SUCCESS","FAILED"].includes(refundStatus)) {
+            if (!refund || !refundId || !refundOrderId ||!["PENDING","SUCCESS","FAILED"].includes(refundStatus)) {
                 return res.status(400).json({
                     received: false,
                     message: "Invalid refund webhook data."
