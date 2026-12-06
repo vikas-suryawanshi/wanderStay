@@ -269,10 +269,14 @@ module.exports.cashfreeWebhook = async (req, res) => {
             });
         }
 
-        const booking =  await Booking.findOne({$or:[
-            {cashfreeOrderIds:orderId},
-            {cashfreeOrderId:orderId},
-        ]});
+        const booking =  await Booking.findOne(
+            {
+                $or: [
+                {cashfreeOrderIds:orderId},
+                {cashfreeOrderId:orderId},
+                ]
+            }
+        );
         if(!booking){
             console.log("Booking not found for order id:",orderId);
             return res.status(200).json({
