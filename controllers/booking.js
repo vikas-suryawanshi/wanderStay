@@ -147,7 +147,7 @@ module.exports.updateHostBookingStatus = async(req,res)=>{
         return res.redirect(`/host/bookings/${req.params.id}`);
     }
     if(booking.status === "pending"){
-        if(status === "confirmed" || status === "cancelled"){
+        if(status === "cancelled"){
             booking.status = status;
             await booking.save();
             req.flash("success","Booking status updated successfully.");
@@ -174,14 +174,7 @@ module.exports.updateHostBookingStatus = async(req,res)=>{
             link:`/bookings/${booking._id}`,
         });
     }
-    if(status === "confirmed" && previousStatus === "pending" && booking.status === "confirmed"){
-        await Notification.create({
-            recipient:booking.user._id,
-            type:"booking_update",
-            message:"Great news! Your reservation has been confirmed by the host.",
-            link:`/bookings/${booking._id}`,
-        });
-    };
+    
     res.redirect(`/host/bookings/${req.params.id}`);
 }
 module.exports.hostBookings = async(req,res)=>{
