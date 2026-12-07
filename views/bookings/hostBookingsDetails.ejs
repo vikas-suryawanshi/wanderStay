@@ -84,10 +84,6 @@
             <% } %>
             <%if(booking.status === "pending"){%>
                 <form method="post" action="/host/bookings/<%= booking._id%>/status">
-                    <input type="hidden" name="status" value="confirmed">
-                    <button type="submit" class="btn btn-secondary">Confirm Booking</button>
-                </form>
-                <form method="post" action="/host/bookings/<%= booking._id%>/status">
                     <input type="hidden" name="status" value="cancelled">
                     <button type="submit" class="btn btn-danger">Decline Booking</button>
                 </form>
