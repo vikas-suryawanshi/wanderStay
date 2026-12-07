@@ -106,6 +106,9 @@ module.exports.verifyCashfreePayment = async(req,res) => {
 
     const booking = await Booking.findOne({
         cashfreeOrderId: order_id
+    }).populate({
+        path:"listing",
+        populate: { path: "owner"}
     });
 
     if(!booking) {
@@ -118,11 +121,46 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         return res.redirect("/bookings");
     }
 
-    if(booking.paymentStatus === "paid") {
-        return res.redirect(`/bookings/${booking._id}`);
-    }
+    const ensureNotifications = async (confirmedBooking) => {
+        const guestLink = `/bookings/${confirmedBooking._id}`;
 
-    try {
+        const guestExists = await Notification.findOne({
+            recipient:confirmedBooking.user,
+            type:"booking",
+            link: guestLink
+        });
+        if(!guestExists){
+            await Notification.create({
+                recipient: confirmedBooking.user,
+                type:"booking",
+                message:"Your payment was successful and your booking is confirmed.",
+                link:guestLink,
+            });
+        }
+        const hostId = confirmedBooking.listing?.owner?._id;
+        if(hostId){
+            const hostLink = `/host/bookings/${confimedBooking._id}`;
+            const hostExists = await Notification.findOne({
+                recipient:hostId,
+                type:"booking",
+                link:hostLink
+            });
+            if(!hostExists){
+                await Notification.create({
+                    recipient:hostId,
+                    type:"booking",
+                    message:"A guest has successfully completed payment for a booking",
+                    link:hostLink
+                });
+            }
+        }
+    };
+    try{
+        if(booking.paymentStatus === "paid") {
+            await ensureNotifications(booking);
+            return res.redirect(`/bookings/${booking._id}`);
+        }
+
         const orderResponse = await cashfree.PGFetchOrder(order_id);
         const order = orderResponse.data;
 
@@ -175,13 +213,14 @@ module.exports.verifyCashfreePayment = async(req,res) => {
             const latestBooking = await Booking.findById(booking._id);
 
             if (latestBooking?.paymentStatus === "paid") {
+                await ensureNotifications(booking);
                 return res.redirect(`/bookings/${booking._id}`);
             }
 
             req.flash("error", "Booking is no longer eligible for confirmation.");
             return res.redirect(`/bookings/${booking._id}`);
         }
-
+        await ensureNotifications(booking);
         req.flash("success", "Payment successful! Your booking is confirmed.");
         return res.redirect(`/bookings/${booking._id}`);
 
@@ -361,10 +400,9 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 message: "Booking already processed."
             });
         }
-
         // guest notification
         await Notification.create({
-            recipient:updatedBooking.user,
+            recipient:updatedBooking.user._id,
             type:"booking",
             message:"Your payment was successful and your booking is confirmed.",
             link:`/bookings/${updatedBooking._id}`,
@@ -378,7 +416,6 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 link:`/host/bookings/${updatedBooking._id}`,
             });
         }
-
         console.log("Booking confirmed succesfully:", updatedBooking._id);
         return res.status(200).json({
             success:true,
@@ -386,8 +423,8 @@ module.exports.cashfreeWebhook = async (req, res) => {
         })
 
     } catch (error) {
-        console.error("Webhook Signature Verification Failed:", error.message);
-        return res.status(400).send("Invalid webhook signature.");
+        console.error("Cashfree Webhook Error:", error);
+        return res.status(400).send("Webhook processing failed.");
     }
 };
 
