@@ -28,6 +28,11 @@ const notificationSchema = new Schema(
             type:Boolean,
             default:false,
         },
+        dedupeKey:{
+            type:String,
+            unique:true,
+            sparse:true
+        },
     },
     {timestamps:true},
 )
