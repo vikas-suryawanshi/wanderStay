@@ -139,7 +139,7 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         }
         const hostId = confirmedBooking.listing?.owner?._id;
         if(hostId){
-            const hostLink = `/host/bookings/${confimedBooking._id}`;
+            const hostLink = `/host/bookings/${confirmedBooking._id}`;
             const hostExists = await Notification.findOne({
                 recipient:hostId,
                 type:"booking",
