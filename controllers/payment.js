@@ -401,22 +401,7 @@ module.exports.cashfreeWebhook = async (req, res) => {
                 message: "Booking already processed."
             });
         }
-        // guest notification
-        await Notification.create({
-            recipient:updatedBooking.user._id,
-            type:"booking",
-            message:"Your payment was successful and your booking is confirmed.",
-            link:`/bookings/${updatedBooking._id}`,
-        });
-        // host notification
-        if(updatedBooking?.listing?.owner?._id){
-            await Notification.create({
-                recipient:updatedBooking.listing.owner._id,
-                type:"booking",
-                message:"A guest has successful complete payment for a booking.",
-                link:`/host/bookings/${updatedBooking._id}`,
-            });
-        }
+        await ensureBookingNotifications(updatedBooking);
         console.log("Booking confirmed succesfully:", updatedBooking._id);
         return res.status(200).json({
             success:true,
