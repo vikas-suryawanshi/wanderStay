@@ -121,44 +121,9 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         req.flash("error", "You are not authorized to verify this payment.");
         return res.redirect("/bookings");
     }
-
-    const ensureNotifications = async (confirmedBooking) => {
-        const guestLink = `/bookings/${confirmedBooking._id}`;
-
-        const guestExists = await Notification.findOne({
-            recipient:confirmedBooking.user,
-            type:"booking",
-            link: guestLink
-        });
-        if(!guestExists){
-            await Notification.create({
-                recipient: confirmedBooking.user,
-                type:"booking",
-                message:"Your payment was successful and your booking is confirmed.",
-                link:guestLink,
-            });
-        }
-        const hostId = confirmedBooking.listing?.owner?._id;
-        if(hostId){
-            const hostLink = `/host/bookings/${confirmedBooking._id}`;
-            const hostExists = await Notification.findOne({
-                recipient:hostId,
-                type:"booking",
-                link:hostLink
-            });
-            if(!hostExists){
-                await Notification.create({
-                    recipient:hostId,
-                    type:"booking",
-                    message:"A guest has successfully completed payment for a booking",
-                    link:hostLink
-                });
-            }
-        }
-    };
     try{
         if(booking.paymentStatus === "paid") {
-            await ensureNotifications(booking);
+            await ensureBookingNotifications(booking);
             return res.redirect(`/bookings/${booking._id}`);
         }
 
@@ -214,14 +179,14 @@ module.exports.verifyCashfreePayment = async(req,res) => {
             const latestBooking = await Booking.findById(booking._id);
 
             if (latestBooking?.paymentStatus === "paid") {
-                await ensureNotifications(booking);
+                await ensureBookingNotifications(booking);
                 return res.redirect(`/bookings/${booking._id}`);
             }
 
             req.flash("error", "Booking is no longer eligible for confirmation.");
             return res.redirect(`/bookings/${booking._id}`);
         }
-        await ensureNotifications(booking);
+        await ensureBookingNotifications(booking);
         req.flash("success", "Payment successful! Your booking is confirmed.");
         return res.redirect(`/bookings/${booking._id}`);
 
