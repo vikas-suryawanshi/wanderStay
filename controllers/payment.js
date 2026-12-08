@@ -242,27 +242,41 @@ module.exports.cashfreeWebhook = async (req, res) => {
                     message: "Invalid refund webhook data."
                 });
             }
-            const updateFields = {cashfreeRefundStatus:refundStatus};
-            if(refundStatus === "SUCCESS"){
-                updateFields.paymentStatus = "refunded";
-            }
+            const updateFields = {
+                cashfreeRefundStatus:refundStatus,
+                cashfreeRefundLock:false,
+                ...(refundStatus === "SUCCESS" && {paymentStatus:"refunded"}),
+                ...(refundStatus === "FAILED" && {paymentStatus:"refund_pending"}),
+            };
             const updateBooking = await Booking.findOneAndUpdate(
                 {
                     cashfreeRefundOrderId:refundOrderId,
                     cashfreeRefundId:refundId,
-                    paymentStatus: { $ne: "refunded"}
+                    cashfreeRefundStatus: { $ne: "SUCCESS"},
                 },
                 {
                     $set:updateFields,
                 },
                 {new:true},
-            );
+            ).populate({
+                path:"listing",
+                populate:{ path: "owner"}
+            })
             if(!updateBooking){
                 console.log("Booking not found for refund:", refundId);
+                return res.status(200).json({
+                    received: true,
+                    message: "Booking not found for refund."
+                });
             }
+            await ensureRefundNotifications(
+                updateBooking,
+                refundId,
+                refundStatus,
+            )
             return res.status(200).json({
                 received: true,
-                message: "Refund status processed."
+                message: `Refund ${refundStatus.toLowerCase()} status processed.`
             });
         }
 
@@ -478,10 +492,28 @@ module.exports.createCashfreeRefund = async(req,res)=>{
             refundRequest,
         );
         const refundData = refundResponse.data;
-        lockedBooking.cashfreeRefundId = refundData.refund_id || refundId;
-        lockedBooking.cashfreeRefundStatus = refundData.refund_status;
+
+        const finalRefundId = refundData.refund_id || refundId;
+        const finalRefundStatus = String(
+            refundData.refund_status || "PENDING"
+        ).toUpperCase();
+
+        lockedBooking.cashfreeRefundId = finalRefundId;
+        lockedBooking.cashfreeRefundStatus = finalRefundStatus;
         lockedBooking.cashfreeRefundLock = false;
+
+        if(finalRefundStatus === "SUCCESS"){
+            lockedBooking.paymentStatus = "refunded";
+        }else if(finalRefundStatus === "FAILED"){
+            lockedBooking.paymentStatus = "refund_pending";
+        }
         await lockedBooking.save();
+
+        await ensureRefundNotifications(
+            booking,
+            finalRefundId,
+            finalRefundStatus,
+        )
 
         return res.status(200).json({
             success:true,
