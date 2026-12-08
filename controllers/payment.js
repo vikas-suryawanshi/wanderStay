@@ -396,6 +396,17 @@ module.exports.cashfreeWebhook = async (req, res) => {
         }).populate("user");
 
         if (!updatedBooking) {
+            const latestBooking = await Booking.findById(booking._id).populate({
+                path:"listing",
+                populate:{path:"owner"},
+            });
+            if(latestBooking?.paymentStatus === "paid" && latestBooking?.status === "confirmed"){
+                await ensureBookingNotifications(latestBooking);
+                return res.status(200).json({
+                    received:true,
+                    message:"Booking already confirmed; notification checked."
+                });
+            }
             return res.status(200).json({
                 received: true,
                 message: "Booking already processed."
