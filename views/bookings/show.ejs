@@ -52,7 +52,7 @@
                 </span>
                 <% if(booking.status === "cancelled" && booking.paymentStatus === "pending" && booking.paymentExpiry && new Date(booking.paymentExpiry)<= new Date()) {%>
                     <div class="alert alert-warning mt-3">
-                        Your booking has expired because the paymnet is not completed within 15 minutes.
+                        Your booking has expired because the payment is not completed within 15 minutes.
                         Please create a new booking to reserve this property.
                     </div>
                 <% } %>
