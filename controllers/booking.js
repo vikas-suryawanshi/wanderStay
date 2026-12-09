@@ -78,6 +78,7 @@ module.exports.createBooking = async(req,res)=>{
         totalPrice: totalPrice,
         status:"pending",
         paymentStatus:"pending",
+        paymentExpiry: new Date(Date.now() + 15 * 60 * 1000),
     })
     await booking.save();
     req.flash("success","Booking created! Please complete your payment.");
