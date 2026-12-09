@@ -171,7 +171,6 @@ I am continuously improving WanderStay and adding new features as I work on the 
 
 ## Future Plans
 
-* 💳 Payment Integration
 * 📊 Host Property Analytics
 * 🤖 AI-based travel features
 
