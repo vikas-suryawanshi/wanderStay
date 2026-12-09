@@ -66,6 +66,9 @@
                             <span class="myBooking-status <%= booking.status%>">
                                 Status: <%= booking.status%>
                             </span>
+                            <span class="myBooking-status <%= booking.paymentStatus %>">
+                                Payment: <%= booking.paymentStatus%>
+                            </span>
                         </div>
                     </div>
                 <% if(booking.listing) {%>
