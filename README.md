@@ -42,6 +42,7 @@ The project currently includes **user authentication, listing management, review
 * 📆 Booking Availability Calendar
 * 🔔 Notifications System
 * 🧠 Property Recommendation System
+* 💳 Payment Integration
 
 ---
 
