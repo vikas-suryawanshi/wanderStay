@@ -50,6 +50,12 @@
                 <span class="myBooking-status <%= booking.status%>">
                     Status: <%= booking.status%>
                 </span>
+                <% if(booking.status === "cancelled" && booking.paymentStatus === "pending" && booking.paymentExpiry && new Date(booking.paymentExpiry)<= new Date()) {%>
+                    <div class="alert alert-warning mt-3">
+                        Your booking has expired because the paymnet is not completed within 15 minutes.
+                        Please create a new booking to reserve this property.
+                    </div>
+                <% } %>
                 <% if(booking.user && currUser._id.equals(booking.user._id)) {%>
                     <div class="guest-actions">
                         <% if(booking.paymentStatus === "pending" && booking.status === "pending") {%>
