@@ -115,6 +115,11 @@ module.exports.cancelBooking = async(req,res)=>{
         return res.redirect(`/bookings`);
     }
     if(booking.status === "pending" || booking.status === "confirmed"){
+        // for paid booking refund
+        if(booking.paymentStatus === "paid"){
+            booking.paymentStatus = "refund_pending";
+            booking.cashfreeRefundOrderId = booking.cashfreeOrderId;
+        }
         booking.status = "cancelled";
         await booking.save();
         await Notification.create({
