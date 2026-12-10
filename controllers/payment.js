@@ -68,6 +68,7 @@ module.exports.createCashfreeOrder = async(req,res)=>{
         order_expiry_time: new Date(Date.now() + 16 * 60 * 1000).toISOString(),
         order_meta:{
             return_url: `http://localhost:8080/payment/verify?order_id={order_id}`,
+            notify_url: "https://sfdbpgnt-8080.inc1.devtunnels.ms/payment/webhook",
         },
     };
     let response;
