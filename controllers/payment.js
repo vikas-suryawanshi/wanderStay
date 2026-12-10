@@ -544,3 +544,73 @@ module.exports.createCashfreeRefund = async(req,res)=>{
         });
     }
 };
+
+
+module.exports.checkCashfreeRefundStatus = async(req,res)=>{
+    const booking = await Booking.findById(req.params.id)
+        .populate("listing");
+
+    if(!booking){
+        return res.status(404).json({
+            success:false,
+            message:"Booking not found."
+        });
+    }
+
+    if(!booking.listing.owner.equals(req.user._id)){
+        return res.status(403).json({
+            success:false,
+            message:"You are not authorized to check this refund."
+        });
+    }
+
+    if(!booking.cashfreeRefundOrderId || !booking.cashfreeRefundId){
+        return res.status(400).json({
+            success:false,
+            message:"Refund details are missing."
+        });
+    }
+
+    try{
+        const response = await cashfree.PGOrderFetchRefund(
+            "2023-08-01",
+            booking.cashfreeRefundOrderId,
+            booking.cashfreeRefundId
+        );
+
+        const refundData = response.data;
+        const refundStatus = String(
+            refundData.refund_status
+        ).toUpperCase();
+
+        booking.cashfreeRefundStatus = refundStatus;
+        booking.cashfreeRefundLock = false;
+
+        if(refundStatus === "SUCCESS"){
+            booking.paymentStatus = "refunded";
+        }else if(refundStatus === "FAILED"){
+            booking.paymentStatus = "refund_pending";
+        }
+
+        await booking.save();
+
+        return res.status(200).json({
+            success:true,
+            message:"Refund status fetched successfully.",
+            refundStatus,
+            paymentStatus:booking.paymentStatus,
+            refundDetails:refundData
+        });
+
+    }catch(error){
+        console.error(
+            "Cashfree Refund Status Error:",
+            error.response?.data || error.message
+        );
+
+        return res.status(502).json({
+            success:false,
+            message:"Unable to fetch refund status."
+        });
+    }
+};
