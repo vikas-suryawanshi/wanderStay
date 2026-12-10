@@ -10,6 +10,11 @@ router.route("/notifications")
 router.route("/notifications/read-all")
 .post(isLoggedIn,wrapAsync(notificationController.markAllRead));
 
+
+
+
+
+
 router.route("/notifications/:id/read")
 .post(isLoggedIn,wrapAsync(notificationController.markAsRead));
 
