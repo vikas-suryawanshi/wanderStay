@@ -20,5 +20,3 @@ router.route("/payment/refund/:id/status")
 .get(isLoggedIn,wrapAsync(paymentController.checkCashfreeRefundStatus));
 
 module.exports = router;
-
-
