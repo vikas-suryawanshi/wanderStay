@@ -597,6 +597,12 @@ module.exports.checkCashfreeRefundStatus = async(req,res)=>{
 
         await booking.save();
 
+        await ensureRefundNotifications(
+            booking,
+            booking.cashfreeRefundId,
+            refundStatus,
+        );
+
         return res.status(200).json({
             success:true,
             message:"Refund status fetched successfully.",
