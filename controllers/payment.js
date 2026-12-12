@@ -492,9 +492,10 @@ module.exports.createCashfreeRefund = async(req,res)=>{
 
     try{
         const refundResponse = await cashfree.PGOrderCreateRefund(
-            "2023-08-01",
             lockedBooking.cashfreeRefundOrderId,
             refundRequest,
+            null,
+            null
         );
         const refundData = refundResponse.data;
 
