@@ -577,7 +577,6 @@ module.exports.checkCashfreeRefundStatus = async(req,res)=>{
 
     try{
         const response = await cashfree.PGOrderFetchRefund(
-            "2023-08-01",
             booking.cashfreeRefundOrderId,
             booking.cashfreeRefundId
         );
