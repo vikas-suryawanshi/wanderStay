@@ -480,14 +480,10 @@ module.exports.createCashfreeRefund = async(req,res)=>{
 
     // Create Cashfree refund
     const refundRequest = {
-        request:{
-            CreateRefundRequest:{
-                refund_amount:refundAmount,
-                refund_id:refundId,
-                refund_note:"Refund for expired booking",
-                refund_speed:"STANDARD"
-            }
-        }
+        refund_amount:refundAmount,
+        refund_id:refundId,
+        refund_note:"Refund for expired booking",
+        refund_speed:"STANDARD"
     };
 
     try{
