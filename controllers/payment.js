@@ -517,12 +517,8 @@ module.exports.createCashfreeRefund = async(req,res)=>{
             finalRefundStatus,
         )
 
-        return res.status(200).json({
-            success:true,
-            message:"Refund request processed successfully.",
-            refundId:lockedBooking.cashfreeRefundId,
-            refundStatus:lockedBooking.cashfreeRefundStatus
-        });
+        req.flash("success","Refund initiated successfully. Refund is being processed.");
+        return res.redirect(`/host/bookings/${booking._id}`);
     }catch(error){
         console.error(
             "Cashfree Refund Error:",
@@ -542,10 +538,8 @@ module.exports.createCashfreeRefund = async(req,res)=>{
                 },
             }
         );
-        return res.status(502).json({
-            success:false,
-            message:"Unable to initiate refund. Please try again."
-        });
+        req.flash("error", "Unable to initiate refund. Please try again.");
+        return res.redirect(`/host/bookings/${booking._id}`);
     }
 };
 
