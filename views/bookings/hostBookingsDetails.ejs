@@ -98,7 +98,8 @@
                 <form action="/payment/refund/<%= booking._id%>" method="post">
                     <button type="submit" class="btn btn-primary">Initiate Refund</button>
                 </form>
-            <% } else if(booking.paymentStatus === "PENDING"){%>
+            <% } %>
+            <%if(booking.paymentStatus === "PENDING"){%>
                 <p>Refund Processed...</p>
             <% } else if(booking.paymentStatus === "SUCCESS"){%>
                 <p>Refunded</p>
