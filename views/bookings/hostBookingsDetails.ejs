@@ -79,7 +79,7 @@
             </div>
         </div>
         <div class="booking-host-actions">
-            <%if(booking.status === "pending" || booking.status === "confirmed"){%>
+            <%if(booking.status === "pending" || booking.status === "confirmed" || booking.payment === "refund_pending" ){%>
                 <h2>Manage Booking</h2>
             <% } %>
             <%if(booking.status === "pending"){%>
