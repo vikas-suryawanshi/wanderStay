@@ -94,6 +94,11 @@
                         <button type="submit" class="btn btn-danger">Cancel Booking</button>
                     </form>
             <% } %>
+            <% if(booking.paymentStatus === "refund_pending" && booking.status === "cancelled" && !booking.cashfreeRefundStatus) {%>
+                <form action="/payment/refund/<%= booking._id%>" method="post">
+                    <button type="submit" class="btn btn-primary">Initiate Refund</button>
+                </form>
+            <% } %>
         </div>
     </div>
 </div>
