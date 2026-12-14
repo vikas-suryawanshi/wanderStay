@@ -76,31 +76,37 @@
                 </div>
             </div>
         <% } %>
+        <!-- similar properties -->
         <% if(similarProperties.length > 0) {%>
-            <section class="similar-properties">
-                <h3 class="similar-properties-title">Similar Properties</h3>
+            <section class="show-section similar-properties">
+                <div class="show-section-header">
+                    <div>
+                        <h2>Similar Properties</h2>
+                        <p>Explore more stays you might like.</p>
+                    </div>
+                </div>
                 <div class="similar-properties-container">
-                    <% for(let properties of similarProperties) {%>
-                        <div class="similar-properties-item">
-                            <a href="/listings/<%= properties._id%>" class="similar-properties-link">
-                                <div class="similar-properties-card">
+                    <% for(const properties of similarProperties) {%>
+                        <a href="/listings/<%= properties._id%>" class="similar-properties-link">
+                            <article class="similar-properties-card">
+                                <div class="similar-properties-image-wrapper">
                                     <img src="<%= properties.image.url%>" class="similar-properties-image" alt="<%= properties.title%>">
-                                    <div class="similar-properties-body">
-                                        <h5 class="similar-properties-name">
-                                            <%= properties.title%>
-                                        </h5>
-                                        <p class="similar-properties-location">
-                                            <i class="fa-solid fa-location-dot me-1"></i>
-                                            <%= properties.location%>, <%= properties.country%>
-                                        </p>
-                                        <p class="similar-properties-price">
-                                            ₹ <%= properties.price.toLocaleString("en-IN") %>
-                                            <span class="fw-normal text-muted">/night</span>
-                                        </p>
-                                    </div>
                                 </div>
-                            </a>
-                        </div>
+                                <div class="similar-properties-body">
+                                    <h3 class="similar-properties-name">
+                                        <%= properties.title%>
+                                    </h3>
+                                    <p class="similar-properties-location">
+                                        <i class="fa-solidfa-location-do"></i>
+                                        <%= properties.location%>, <%= properties.country%>
+                                    </p>
+                                    <p class="similar-properties-price">
+                                        ₹ <%= properties.price.toLocaleString("en-IN") %>
+                                        <span>/ night</span>
+                                    </p>
+                                </div>
+                            </article>
+                        </a>
                     <% } %>
                 </div>
             </section>
