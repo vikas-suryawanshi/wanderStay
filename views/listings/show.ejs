@@ -14,14 +14,22 @@
     </section>
 
     <!-- main listings detail -->
-        <div class="card col-12 col-md-8 offset-md-2 show-card listing-card shadow-sm rounded-3">
-            <img src="<%=listings.image.url%>" class="card-img-top show-img" alt="listings_image">
-            <div class="card-body p-4">
-                <p class="card-text mt-2">
-                    <i class="fa-solid fa-user me-2"></i>
-                    <span class="text-muted">Owned By:</span>
-                    <span class="fw-semibold ms-1"><%= listings.owner.username%></span>
-                </p>
+    <section class="show-listing-card">
+        <div class="show-image-wrapper">
+            <img src="<%=listings.image.url%>" class="show-img"
+            alt="<%=listings.title %>">
+        </div>
+        <div class="show-content">
+            <div class="show-owner">
+                <div>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <span class="show-muted-label">Hosted by</span>
+                    <h3><%= listings.owner.username%></h3>
+                </div>
+            </div>
+            
                 <p class="card-text mt-3 text-muted"><%= listings.description%></p>
                 <p class="card-text fw-bold fs-5 mt-3">&#8377; <%= listings.price.toLocaleString("en-IN")%><span class="fw-normal fs-6">/night</span></p>
                 <p class="card-text mt-3">
