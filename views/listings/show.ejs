@@ -1,4 +1,4 @@
-<p% layout("/layouts/boilerplate.ejs")  %>
+<% layout("/layouts/boilerplate.ejs") %>
 <script>
     mapToken= "<%= process.env.MAP_TOKEN %>";
     const listing = <%- JSON.stringify(listings) %>;
@@ -21,7 +21,7 @@
         </div>
         <div class="show-content">
             <div class="show-owner">
-                <div>
+                <div class="show-owner-icon">
                     <i class="fa-solid fa-user"></i>
                 </div>
                 <div>
@@ -30,7 +30,7 @@
                 </div>
             </div>
             <div class="show-description">
-                <h3>About this description</h3>
+                <h3>About this place</h3>
                 <p><%= listings.description%></p>
             </div>
             <div class="show-booking-info">
@@ -59,7 +59,7 @@
     <!-- Host Actions -->
         <% if(currUser && currUser._id.equals(listings.owner._id))  {%>
             <div class="show-owner-actions">
-                <span class="owner-actions-label">
+                <span class="show-owner-actions-label">
                     Manage your listings
                 </span>
                 <div class="show-owner-buttons">
@@ -97,7 +97,7 @@
                                         <%= properties.title%>
                                     </h3>
                                     <p class="similar-properties-location">
-                                        <i class="fa-solidfa-location-do"></i>
+                                        <i class="fa-solid fa-location-dot"></i>
                                         <%= properties.location%>, <%= properties.country%>
                                     </p>
                                     <p class="similar-properties-price">
@@ -145,9 +145,9 @@
                             </fieldset>
                         </div>
                         <div class="show-comment-field">
-                            <label for="comment" class="show-label-form">Your Comment</label>
+                            <label for="comment" class="show-form-label">Your Comment</label>
                             <textarea rows="4" id="comment" class="form-control show-review-textarea"
-                            name="review[comment]" placeholder="Share your experience about this propertu..." required></textarea>
+                            name="review[comment]" placeholder="Share your experience about this property..." required></textarea>
                             <div class="invalid-feedback">please enter a comment</div>
                         </div>
                         <button type="submit" class="show-submit-review-btn">   Submit Review
@@ -156,37 +156,56 @@
                     </form>
                 </section>
             <% } %>
-                <% if(listings.reviews.length) {%>
-                    <hr/>
-                    <h4 class="fw-semibold mb-3">⭐ Ratings & Reviews</h4>
-                    <div class="row g-3">
-                        <% for(review of listings.reviews){%>
-                            <div class="card col-12 col-md-5 mb-3 ms-5 shadow-sm rounded-3">
-                                <div class="card-body p-4">
-                                    <h5 class="card-title fw-semibold mb-2">
-                                        <%= review.author.username%>
-                                    </h5>
-                                    <p class="starability-result"
-                                    data-rating="<%=review.rating%>"></p>
-                                    <p class="card-text mt-2"><%=review.comment%></p>
-                                    <% if(currUser && currUser._id.equals(review.author._id)) {%>
-                                        <form method="post"
-                                        action="/listings/<%=listings.id%>/reviews/<%=review.id%>?_method=DELETE">
-                                            <button class="btn btn-outline-danger btn-sm mb-2">Delete</button>
-                                        </form>
-                                    <% } %>
+            <% if(listings.reviews.length) {%>
+                <section class="show-section show-reviews-section">
+                    <div class="show-section-header">
+                        <div>
+                            <h2>Guest Reviews</h2>
+                            <p>See what people are saying about this stay.</p>
+                        </div>
+                        <span class="show-review-count">
+                            <i class="fa-solid fa-star"></i>
+                            <%= listings.reviews.length%> Reviews
+                        </span>
+                    </div>
+                    <div class="show-reviews-grid">
+                        <% for(const review of listings.reviews){%>
+                            <article class="show-review-card">
+                            <div class="show-review-author">
+                                <div class="show-review-avatar">
+                                    <i class="fa-solid fa-user"></i>
                                 </div>
+                                <h3>
+                                    <%= review.author.username%>
+                                </h3>
                             </div>
+                                <p class="starability-result"
+                                    data-rating="<%=review.rating%>">
+                                </p>
+                                <p class="show-review-comment">
+                                    <%=review.comment%>
+                                </p>
+                                <% if(currUser && currUser._id.equals(review.author._id)) {%>
+                                    <form method="post"
+                                        action="/listings/<%=listings.id%>/reviews/<%=review.id%>?_method=DELETE" class="show-review-delete-form">
+                                            <button type="submit"  class="show-review-delete-btn">Delete Review</button>
+                                    </form>
+                                <% } %>
+                            </article>
                         <%}%>
                     </div>
-                <% } %>
+                </section>
+            <% } %>
+    <!-- Location Map -->
+    <section class="show-section show-map-section">
+
+        <div class="show-section-header">
+            <div>
+                <h2>Where You'll Be</h2>
+                <p>Explore the location of this property.</p>
             </div>
-    </div>
-    <div class="row mt-5">
-        <div class="col-12 col-md-8 offset-md-2">
-            <h2  class="fw-semibold mb-3">Where you’ll be</h2>
-            <div id="map"></div>
         </div>
-    </div>
+        <div id="map"></div>
+    </section>
     <script src="/js/map.js"></script>
 </div>
