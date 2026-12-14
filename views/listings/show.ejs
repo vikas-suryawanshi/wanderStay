@@ -111,13 +111,19 @@
                 </div>
             </section>
         <% } %>
-            <div class="col-12 col-md-8 offset-md-2">
-                <% if(currUser) {%>
-                    <hr/>
-                    <h4 class="fw-semibold mb-3">Leave a Review ⭐</h4>
-                    <form method="post" action="/listings/<%=listings.id%>/reviews" novalidate class="needs-validation">
-                        <div class="mt-3 mb-3">
-                            <label for="range" class="form-label fw-semibold">Rating</label>
+        <!-- write a Review -->
+            <% if(currUser) {%>
+                <section class="show-section show-review-form-section">
+                    <div class="show-section-header">
+                        <div>
+                            <h2>Share Your Experience</h2>
+                            <p>Tell others what you think about this place.</p>
+                        </div>
+                    </div>
+                    <form method="post" action="/listings/<%=listings.id%>/reviews" novalidate class="needs-validation show-review-form"
+                    >
+                        <div class="show-rating-field">
+                            <label class="show-form-label">Your Rating</label>
                             <fieldset class="starability-slot">
                                 <input type="radio" id="no-rate" class="input-no-rate"
                                 name="review[rating]" value="0" checked aria-label="No rating." />
@@ -138,15 +144,18 @@
                                 <label for="first-rate5" title="Amazing">5 stars</label>
                             </fieldset>
                         </div>
-                        <div class="mt-3 mb-3">
-                            <label for="comment" class="form-label fw-semibold">Comment</label>
-                            <textarea type="text" cols="10" rows="5" id="comment" class="form-control"
-                            name="review[comment]" required></textarea>
+                        <div class="show-comment-field">
+                            <label for="comment" class="show-label-form">Your Comment</label>
+                            <textarea rows="4" id="comment" class="form-control show-review-textarea"
+                            name="review[comment]" placeholder="Share your experience about this propertu..." required></textarea>
                             <div class="invalid-feedback">please enter a comment</div>
                         </div>
-                        <button class="btn btn-dark mb-3 px-4">Submit</button>
+                        <button type="submit" class="show-submit-review-btn">   Submit Review
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
                     </form>
-                <% } %>
+                </section>
+            <% } %>
                 <% if(listings.reviews.length) {%>
                     <hr/>
                     <h4 class="fw-semibold mb-3">⭐ Ratings & Reviews</h4>
