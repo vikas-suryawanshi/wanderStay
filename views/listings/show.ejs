@@ -6,7 +6,7 @@
 <div class="container show-page">
     <!-- listing Header -->
     <section>
-        <h1 class="show-title"><%= kistings.title%></h1>
+        <h1 class="show-title"><%= listings.title%></h1>
         <p class="show-subtitle">
             <i class="fa-solid fa-location-dot"></i>
                 <%=listings.location%>, <%= listings.country%>
@@ -29,20 +29,33 @@
                     <h3><%= listings.owner.username%></h3>
                 </div>
             </div>
-            
-                <p class="card-text mt-3 text-muted"><%= listings.description%></p>
-                <p class="card-text fw-bold fs-5 mt-3">&#8377; <%= listings.price.toLocaleString("en-IN")%><span class="fw-normal fs-6">/night</span></p>
-                <p class="card-text mt-3">
-                    <i class="fa-solid fa-location-dot me-2"></i>
-                    <%= listings.location%>, <%= listings.country%>
-                </p>
-                <% if(currUser) {%>
-                    <form method="get" action="/listings/<%= listings.id %>/book">
-                        <button class="btn btn-primary">Reserve Your Stay</button>
-                    </form>
-                <% } %>
+            <div class="show-description">
+                <h3>About this description</h3>
+                <p><%= listings.description%></p>
             </div>
+            <div class="show-booking-info">
+                <div class="show-price">
+                    <span class="show-price-amount"> ₹ <%= listings.price.toLocaleString("en-IN")%>
+                    </span>
+                    <span class="show-price-unit">/night</span>
+                </div>
+                <div class="show-location">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>
+                    <%= listings.location%>, <%= listings.country%>
+                    </span>
+                </div>
+            </div>
+            <% if(currUser) {%>
+                <form method="get" action="/listings/<%= listings.id %>/book" class="show-reserve-form">
+                    <button type="submit" class="show-reserve-btn">
+                        Reserve Your Stay
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            <% } %>
         </div>
+    </section>
         <% if(currUser && currUser._id.equals(listings.owner._id))  {%>
             <div class="btns mt-3 mb-3 col-12 col-md-8 offset-md-2 d-flex flex-wrap gap-3 justify-content-center">
                 <form method="GET" action="/listings/<%= listings._id %>/edit">
