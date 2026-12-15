@@ -36,8 +36,21 @@
                                 <p><%= booking.checkIn.toLocaleDateString()%> → <%= booking.checkOut.toLocaleDateString() %></p>
                                 <p><%=booking.guests%> Guests</p>
                             </div>
-                            <span class="booking-status <%= booking.status%>"><%= booking.status %></span>
-                            <span class="view-booking">View booking →</span>
+                            <div class="booking-status">
+                                <span class="booking-status <%= booking.status%>">
+                                    <%= booking.status %>
+                                </span>
+                                <span class="payment-status <%= booking.paymentStatus%>">
+                                    <%= booking.paymentStatus.replace(/_/g," ")%>
+                                </span>
+                            </div>
+                            <div class="booking-card-footer">
+                                <span class="booking-total-price">
+                                    ₹<%= booking.totalPrice.toLocaleString("en-IN") %>
+                                </span>
+                                <span class="view-booking">
+                                    View booking →
+                                </span>
                         </div>
                     </div>
                 </a>
