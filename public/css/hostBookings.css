@@ -109,25 +109,40 @@
     flex-wrap: wrap;
     margin-bottom: 1rem;
 }
-.payment-status{
-    display: inline-block;
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: capitalize;
-}
 
 /* payment status colors */
+.payment-status.paid {
+    background: #d1e7dd;
+    color: #0f5132;
+}
 
-.booking-status {
+.payment-status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.payment-status.refund_pending {
+    background: #fce7f3;
+    color: #9d174d;
+}
+
+.payment-status.refunded {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.payment-status.failed {
+    background: #f8d7da;
+    color: #842029;
+}
+.booking-status, .payment-status{
     display: inline-block;
     padding: 0.35rem 0.7rem;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 600;
     text-transform: capitalize;
-    margin-bottom: 1rem;
+    /* margin-bottom: 1rem; */
 }
 
 .booking-status.pending {
