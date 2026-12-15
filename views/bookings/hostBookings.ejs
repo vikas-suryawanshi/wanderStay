@@ -31,10 +31,10 @@
                         </div>
                         <div class="host-booking-content">
                             <h3><%= booking.listing.title %></h3>
-                            <p><%= booking.user.fullName %></p>
+                            <p><i class="fa-solid fa-user"></i> <%= booking.user.fullName %></p>
                             <div class="booking-info">
                                 <p><%= booking.checkIn.toLocaleDateString()%> → <%= booking.checkOut.toLocaleDateString() %></p>
-                                <p><%=booking.guests%> Guests</p>
+                                <p><%=booking.guests%> Guest</p>
                             </div>
                             <div class="booking-status-row">
                                 <span class="booking-status <%= booking.status%>">
@@ -46,7 +46,7 @@
                             </div>
                             <div class="booking-card-footer">
                                 <span class="booking-total-price">
-                                    ₹<%= booking.totalPrice.toLocaleString("en-IN") %>
+                                    Total Price: ₹<%= booking.totalPrice.toLocaleString("en-IN") %>
                                 </span>
                                 <span class="view-booking">
                                     View booking →
