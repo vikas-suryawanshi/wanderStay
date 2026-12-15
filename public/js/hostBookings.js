@@ -11,7 +11,17 @@ filterButtons.forEach(button=>{
         });
         button.classList.add("active");
         bookingCards.forEach(card=>{
-            if(selectedFilter === "all" || card.dataset.status === selectedFilter){
+            if(selectedFilter === "all"){
+                card.style.display = "block";
+                visibleCards++;
+            }else if(selectedFilter === "refund_pending"){
+                if(card.dataset.paymentStatus === "refund_pending"){
+                    card.style.display = "block";
+                    visibleCards++;
+                }else{
+                    card.style.display = "none";
+                }
+            }else if(card.dataset.status === selectedFilter){
                 card.style.display = "block";
                 visibleCards++;
             }else{
