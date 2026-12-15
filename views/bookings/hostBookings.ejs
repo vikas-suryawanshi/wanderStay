@@ -25,7 +25,8 @@
             <% for(booking of hostBookings) {%>
                 <a href="/host/bookings/<%= booking._id %>"
                     class="listing-link rounded-3"
-                    data-status = "<%= booking.status%>">
+                    data-status = "<%= booking.status%>"
+                    data-payment-status = "<%= booking.paymentStatus%>">
                     <div class="host-booking-card">
                         <div class="host-booking-image">
                             <img src="<%= booking.listing.image.url %>" alt="booking-image">
