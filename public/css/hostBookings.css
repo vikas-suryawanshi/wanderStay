@@ -100,6 +100,26 @@
     font-size: 0.9rem;
     color: #444;
 }
+
+/* booking status row  */
+.booking-status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.payment-status{
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+/* payment status colors */
+
 .booking-status {
     display: inline-block;
     padding: 0.35rem 0.7rem;
