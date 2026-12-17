@@ -99,10 +99,6 @@
                     <button type="submit" class="btn btn-primary">Initiate Refund</button>
                 </form>
             <% } %>
-
-
-
-            
             <%if(booking.paymentStatus === "PENDING"){%>
                 <p>Refund Processed...</p>
             <% } else if(booking.paymentStatus === "SUCCESS"){%>
