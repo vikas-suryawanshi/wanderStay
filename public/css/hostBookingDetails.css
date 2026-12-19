@@ -2,14 +2,20 @@
 .booking-details-header{
     max-width: 900px;
     margin: 2.5rem auto 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
 }
 
 .back-link{
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
+    order: 2;
     padding: 0.65rem 1.1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
     border: 1px solid #e5e5e5;
     border-radius: 10px;
     background: #fff;
@@ -28,17 +34,20 @@
 }
 
 .booking-details-title{
-    margin: 0 0 0.45rem;
+    margin: 0;
+    order: 1;
     font-size: 2rem;
     font-weight: 650;
     color: #222;
     letter-spacing: -0.5px;
 }
 .booking-details-header p {
+    flex-basis: 100%;
+    order: 3;
     margin: 0;
     color: #777;
     font-size: 0.95rem;
-    line-height: 1.6rem;
+    line-height: 1.6;
 }
 
 
@@ -295,6 +304,9 @@
 
 
 @media (max-width: 480px) {
+    .booking-details-header{
+        align-items: flex-start;
+    }
 
     .booking-details-title {
         font-size: 1.65rem;
