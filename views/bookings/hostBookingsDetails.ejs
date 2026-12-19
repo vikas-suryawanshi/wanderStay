@@ -77,23 +77,29 @@
             <div class="booking-price-info">
                 <div class="price-info-item">
                     <label for="total-price">Total Amount</label>
-                    <p id="total-price">₹<%= booking.totalPrice.toLocaleString("en-IN")%></p>
+                    <p id="total-price">
+                        ₹<%= booking.totalPrice.toLocaleString("en-IN")%>
+                    </p>
                 </div>
             </div>
         </div>
+        <!-- booking information -->
         <div class="booking-info-section">
             <h2>Booking Information</h2>
             <div class="booking-meta-info">
                 <div class="meta-info-item">
                     <label for="booked-on">Booking Date</label>
-                    <p id="booked-on"><%= booking.createdAt.toLocaleDateString("en-US",{
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric"
-                    }) %></p>
+                    <p id="booked-on">
+                        <%= booking.createdAt.toLocaleDateString("en-US",{
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric"
+                        }) %>
+                    </p>
                 </div>
             </div>
         </div>
+        <!-- host actions -->
         <div class="booking-host-actions">
             <%if(booking.status === "pending" || booking.status === "confirmed" || booking.payment === "refund_pending" ){%>
                 <h2>Manage Booking</h2>
