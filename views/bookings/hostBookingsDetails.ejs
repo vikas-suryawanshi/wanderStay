@@ -22,8 +22,9 @@
                     <%= booking.listing.location%>, <%= booking.listing.country %>
                 </p>
                 <div class="booking-status-row">
-                    <span class="booking-status <%= booking.status%>"><%= booking.status%></span>
-                    <span class="booking-status <%= booking.paymentStatus%>"><%= booking.paymentStatus.replace(/_/g," ")%></span>
+                    <span class="booking-status <%= booking.status%>">Booking Status: <%= booking.status%></span>
+                    <span class="booking-status <%= booking.paymentStatus%>">
+                        Payment Status: <%= booking.paymentStatus.replace(/_/g," ")%></span>
                 </div>
             </div>
         </div>
@@ -101,7 +102,7 @@
         </div>
         <!-- host actions -->
         <div class="booking-host-actions">
-            <%if(booking.status === "pending" || booking.status === "confirmed" || booking.payment === "refund_pending" ){%>
+            <%if(booking.status === "pending" || booking.status === "confirmed" || booking.status === "cancelled" && booking.paymentStatus === "refund_pending" && !booking.cashfreeRefundStatus){%>
                 <h2>Manage Booking</h2>
             <% } %>
             <%if(booking.status === "pending"){%>
@@ -120,13 +121,6 @@
                 <form action="/payment/refund/<%= booking._id%>" method="post">
                     <button type="submit" class="btn btn-primary">Initiate Refund</button>
                 </form>
-            <% } %>
-            <%if(booking.paymentStatus === "PENDING"){%>
-                <p>Refund Processed...</p>
-            <% } else if(booking.paymentStatus === "SUCCESS"){%>
-                <p>Refunded</p>
-            <% } else if(booking.paymentStatus === "FAILED"){%>
-                <p>Refund failed</p>
             <% } %>
         </div>
     </div>
