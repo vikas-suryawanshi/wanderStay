@@ -16,6 +16,7 @@
                 <h1><%= booking.listing.title %></h1>
                 <p><%= booking.listing.location%>, <%= booking.listing.country %></p>
                 <span class="booking-status <%= booking.status%>"><%= booking.status%></span>
+                <span class="booking-status <%= booking.paymentStatus%>"><%= booking.paymentStatus%></span>
             </div>
         </div>
         <div class="booking-guest-section">
@@ -65,19 +66,6 @@
                 </div>
             </div>
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-        
         <div class="booking-info-section">
             <h2>Booking Information</h2>
             <div class="booking-meta-info">
