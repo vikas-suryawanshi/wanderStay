@@ -1,20 +1,9 @@
 <% layout("/layouts/boilerplate.ejs")  %>
 <div class="container">
     <div class="my-bookings-header">
-        <h2 class="my-bookings-title">My Bookings</h2>
-        <p>Manage your upcoming and past stays</p>
+        <h2 class="my-bookings-title">Welcome, <%= currUser.fullName%></h2>
+        <p>Here are your bookings and upcoming stays.</p>
     </div>
-
-
-
-
-
-
-
-
-
-
-    
     <% if(myBookings.length === 0) {%>
         <div class="empty-bookings">
             <div class="empty-bookings-icon">
