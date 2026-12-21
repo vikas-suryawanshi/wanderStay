@@ -132,19 +132,6 @@
     margin-top: 1.5rem;
 }
 
-/* responsive structure */
-@media (max-width: 992px) {
-    .my-bookings-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .my-bookings-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
     /* Empty Bookings State */
 .empty-bookings{
     max-width: 650px;
@@ -218,4 +205,64 @@
 .myBooking-status.failed {
     background: #f8d7da;
     color: #842029;
+}
+
+/* responsive structure */
+@media (max-width: 992px) {
+    .my-bookings-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 1.25rem;
+    }
+}
+
+
+/* Mobile */
+@media (max-width: 768px) {
+    .my-bookings-header {
+        margin-top: 2rem;
+        margin-left: 0;
+    }
+
+    .my-bookings-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+
+    .myBooking-card {
+        max-width: 480px;
+        margin: 0 auto;
+    }
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+    .my-bookings-title {
+        font-size: 1.7rem;
+    }
+
+    .myBooking-image-section {
+        height: 200px;
+    }
+
+    .myBooking-content {
+        padding: 1rem;
+    }
+
+    .myBooking-information-section {
+        gap: 0.6rem;
+    }
+
+    .myBooking-information-section span {
+        padding: 10px;
+    }
+
+    .myBooking-status {
+        font-size: 0.72rem;
+        padding: 6px 9px;
+    }
+
+    .empty-bookings {
+        margin: 40px auto;
+        padding: 35px 18px;
+    }
 }
