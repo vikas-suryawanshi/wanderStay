@@ -45,47 +45,51 @@
 }
 
 .myBooking-content{
-    padding: 1.25rem;
+    padding: 1.2rem;
 }
 
 .myBooking-content h4{
-    margin: 0 0 0.4rem;
-    font-size: 1.2rem;
-    font-weight: 600;
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.4;
     color: #222;
 }
 
 .myBooking-content>p{
     margin: 0;
-    color: #6c6c6c;
-    font-size: 0.9rem;
+    color: #717171;
+    font-size: 0.88rem;
+    line-height: 1.5;
 }
 
 .myBooking-information-section{
     display: grid;
-    grid-template-columns: repeat(2,1fr);
-    gap: 0.75rem;
-    margin-top: 1.2rem;
-    margin-bottom: 1.2rem;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0.7rem;
+    margin-top: 1.15rem;
+    margin-bottom: 1.1rem;
 }
 .myBooking-information-section span{
     display: flex;
     flex-direction: column;
-    padding: 10px 12px;
+    padding: 11px 12px;
     background: #f7f7f7;
+    border: 1px solid #f0f0f0;
     border-radius: 10px;
 }
 .myBooking-information-section small {
-    margin-bottom: 4px;
-    font-size: 0.75rem;
+    margin-bottom: 5px;
+    font-size: 0.74rem;
     color: #777;
     font-weight: 500;
 }
 
 .myBooking-information-section strong {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #222;
-    font-weight: 600;
+    font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
 .myBooking-status{
