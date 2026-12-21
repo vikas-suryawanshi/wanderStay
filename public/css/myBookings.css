@@ -198,3 +198,24 @@
     color: inherit;
     text-decoration: none;
 }
+
+/* Payment Status Colors */
+.myBooking-status.paid {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.myBooking-status.refund_pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.myBooking-status.refunded {
+    background: #cff4fc;
+    color: #055160;
+}
+
+.myBooking-status.failed {
+    background: #f8d7da;
+    color: #842029;
+}
