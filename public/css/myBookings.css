@@ -190,3 +190,11 @@
     border-radius: 10px;
     font-weight: 500;
 }
+
+.my-bookings-grid .listing-link {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
