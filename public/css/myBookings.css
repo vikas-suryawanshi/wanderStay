@@ -1,40 +1,40 @@
 .my-bookings-header{
     margin-top: 3rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.8rem;
     margin-left: 1rem;
 }
 
 .my-bookings-title{
     margin: 0;
     font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: -0.5px;
+    font-weight: 650;
+    letter-spacing: -0.6px;
     color: #222;
 }
 .my-bookings-header > p{
-    margin: 0.4rem 0 0;
-    color: #6c6c6c;
+    margin: 0.45rem 0 0;
+    color: #717171;
     font-size: 0.95rem;
 }
 .myBooking-card{
     width: 100%;
-    max-width: 380px;
+    max-width: 100%;
     margin: 0 auto 1.5rem;
     background: #fff;
     border: 1px solid #e5e5e5;
-    border-radius: 1rem;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+    transition: box-shadow 0.2s ease;
 }
 
 .myBooking-card:hover{
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
 }
 .myBooking-image-section{
     width: 100%;
-    height: 230px;
+    height: 215px;
+    overflow: hidden;
 }
 
 .myBooking-image-section img{
