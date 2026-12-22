@@ -111,12 +111,14 @@
                         <!-- cancel booking -->
                         <% if(booking.status === "pending" || booking.status === "confirmed") {%>
                             <form method="post" action="/bookings/<%= booking._id %>/cancel">
-                                <button class="btn btn-danger">Cancel</button>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Cancel Booking
+                                </button>
                             </form>
                         <% } %>
                     </div>
                 <%}%>
-            </div>
         </div>
     </div>
 </div>
