@@ -1,10 +1,14 @@
 <% layout("/layouts/boilerplate.ejs")  %>
+
 <div class="container booking-details-page">
+    <!-- header -->
     <div class="booking-page-header">
         <h3>Booking Details</h3>
         <p>Review your reservation information</p>
     </div>
+    <!-- booking card -->
     <div class="booking-details-card">
+        <!-- image section -->
         <div class="image-section">
             <% if(booking.listing && booking.listing.image && booking.listing.image.url) {%>
                 <img alt="booking-image" src="<%= booking.listing.image.url %>">
@@ -12,17 +16,25 @@
                 <img alt="Property unavailable" src="/images/default-property.jpg">
             <% } %>
         </div>
-
-
-
-
-
-
-
-        
+        <!-- page content  -->
         <div class="content-section">
-            <h4><%= booking.listing?booking.listing.title:"Property no longer available" %></h4>
-            <p>Location: <%= booking.listing?booking.listing.location:"N/A" %>, <%= booking.listing?booking.listing.country:"N/A" %></p>
+            <!-- property info -->
+            <div class="booking-property-info">
+                <h4>
+                    <%= booking.listing
+                    ?booking.listing.title
+                    :"Property no longer available" %>
+                </h4>
+                <p><i class="fa-solid fa-location-dot"></i>:
+                    <%= booking.listing
+                    ?booking.listing.location
+                    :"N/A" %>,
+                    <%= booking.listing
+                    ?booking.listing.country
+                    :"N/A" %>
+                </p>
+            </div>
+            <!-- booking information -->
             <div class="booking-information">
                 <span>
                     <small>Check-in</small>
