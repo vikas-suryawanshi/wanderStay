@@ -3,17 +3,17 @@
     width: 100%;
     margin: 30px 0 50px;
     background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 20px;
+    border: 1px solid #e8e8e8;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.055);
 }
 /* booking details header */
 .booking-details-page{
-    padding-top: 2rem;
+    padding-top: 2.5rem;
 }
 .booking-page-header{
-    margin: 0 0 24px;
+    margin: 0 0 28px;
     padding-left: 0;
 }
 .booking-page-header h3{
@@ -32,31 +32,16 @@
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 124px;
-    height: 4px;
+    width: 100px;
+    height: 3px;
     background: #ff385c;
     border-radius: 10px;
 }
 .booking-page-header p{
     margin: 10px 0 0;
     color: #717171;
-    font-size: 15px;
+    font-size: 0.95rem;
     line-height: 1.5;
-}
-/* Responsive Heading */
-
-@media (max-width: 768px) {
-    .booking-details-page {
-        padding-top: 24px;
-    }
-
-    .booking-page-header h3 {
-        font-size: 27px;
-    }
-
-    .booking-page-header {
-        margin-bottom: 20px;
-    }
 }
 
 .booking-details-card .image-section{
