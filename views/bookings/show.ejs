@@ -67,17 +67,35 @@
                 </span>
                 <!-- payment status -->
                 <span class="myBooking-status <%= booking.paymentStatus%>">
-                    Payment Status: <%= booking.paymentStatus%>
+                    Payment Status: <%= booking.paymentStatus.replace(/_/g, " ")%>
                 </span>
+                <!-- booking status -->
                 <span class="myBooking-status <%= booking.status%>">
-                    Status: <%= booking.status%>
+                    Status: <%= booking.status.replace(/_/g, " ")%>
                 </span>
+            </div>
+                <!-- expired bookings -->
                 <% if(booking.status === "cancelled" && booking.paymentStatus === "pending" && booking.paymentExpiry && new Date(booking.paymentExpiry)<= new Date()) {%>
-                    <div class="alert alert-warning mt-3">
-                        Your booking has expired because the payment is not completed within 15 minutes.
-                        Please create a new booking to reserve this property.
+                    <div class="alert alert-warning mt-3 booking-expiry-alert">
+                        <div class="booking-expiry-message">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <strong>Booking Expired</strong>
+                        </div>
+                        <p>
+                            Your booking has expired because the payment is not completed within 15 minutes.
+                            Please create a new booking to reserve this property.
+                        </p>
+                        <% if(booking.listing) {%>
+                            <a
+                                href="/listings/listing.booking._id"
+                                class="btn btn-dark reserve-again-btn">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                Reserve Again
+                            </a>
+                        <% } %>
                     </div>
                 <% } %>
+                <!-- guest actions -->
                 <% if(booking.user && currUser._id.equals(booking.user._id)) {%>
                     <div class="guest-actions">
                         <% if(booking.paymentStatus === "pending" && booking.status === "pending") {%>
