@@ -210,6 +210,57 @@
     font-size: 1.1rem;
 }
 
+/* Payment Status Colors */
+
+.booking-information .myBooking-status.paid {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.booking-information .myBooking-status.failed {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.booking-information .myBooking-status.refund_pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.booking-information .myBooking-status.refunded {
+    background: #cff4fc;
+    color: #055160;
+}
+
+/* Reserve Again Button */
+
+.booking-expiry-alert .reserve-again-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.booking-expiry-alert .reserve-again-btn:hover {
+    background: #222;
+    transform: translateY(-1px);
+}
+@media (max-width: 992px) and (min-width: 769px) {
+    .booking-details-card .image-section {
+        width: 300px;
+    }
+
+    .booking-details-card .content-section {
+        padding: 1.5rem;
+    }
+}
 /* Responsive Heading */
 @media (max-width: 768px) {
     .booking-details-page {
@@ -252,5 +303,44 @@
 
     .guest-actions {
         justify-content: flex-start;
+    }
+}
+/* Small Screen Responsive */
+
+@media (max-width: 480px) {
+    .booking-details-card .image-section {
+        height: 220px;
+        min-height: 220px;
+    }
+
+    .booking-details-card .content-section {
+        padding: 18px;
+    }
+
+    .booking-property-info h4 {
+        font-size: 20px;
+    }
+
+    .booking-information {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .guest-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .guest-actions form,
+    .guest-actions .btn {
+        width: 100%;
+    }
+
+    .booking-expiry-alert {
+        padding: 14px;
+    }
+
+    .booking-expiry-alert .reserve-again-btn {
+        width: 100%;
     }
 }
