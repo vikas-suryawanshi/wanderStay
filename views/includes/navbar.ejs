@@ -1,6 +1,9 @@
 <nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
   <div class="container-fluid">
+    <!-- brand logo -->
     <a class="navbar-brand" href="/listings"><img src="/assets/wanderstay-logo.png" alt="WanderStay Logo"></a>
+
+    <!-- mobile toggle button -->
     <button class="navbar-toggler" type="button"
     data-bs-toggle="collapse"
     data-bs-target="#navbarNavAltMarkup"
@@ -9,19 +12,24 @@
     >
       <span class="navbar-toggler-icon"></span>
     </button>
+
+    <!-- navbar content -->
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav ms-auto">
+      <!-- search -->
+      <div class="navbar-nav mx-md-auto">
         <form action="/listings" method="get"
         class="d-flex" role="search">
           <input class="form-control me-2 search-inp" name="search"
           value="<%= typeof search !== 'undefined' ? search : '' %>"
-          type="search" placeholder="Search Destination"
-          aria-label="Search"/>
+          type="search" placeholder="Search destinations"
+          aria-label="Search destinations"/>
           <button class="btn search-btn"
           type="submit"><i class="fa-solid fa-magnifying-glass"
           ></i>Search</button>
         </form>
       </div>
+
+      <!-- navbar account actions -->
       <div class="navbar-nav ms-auto align-items-md-center navbar-account">
         <a href="/listings/new" class="nav-link">Start Hosting</a>
         <% if(currUser) {%>
