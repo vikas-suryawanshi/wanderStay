@@ -1,0 +1,154 @@
+.site-footer {
+    width: 100%;
+    margin-top: 4rem;
+    padding: 30px 5%;
+    background-color: #f8f8f8;
+    border-top: 1px solid #e9e9e9;
+}
+
+.footer-main {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+/* Brand Section */
+
+.f-info-brands {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.footer-brand {
+    color: #ff385c;
+    font-size: 1.5rem;
+    font-weight: 750;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.f-info-brands p {
+    margin: 0;
+    color: #777;
+    font-size: 0.88rem;
+}
+
+/* Social Links */
+
+.f-info-socials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.f-info-socials a {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    background-color: #fff;
+    border: 1px solid #e9e9e9;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.f-info-socials a:hover {
+    color: #ff385c;
+    border-color: #ff385c;
+    transform: translateY(-2px);
+}
+
+/* Footer Links */
+
+.f-info-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.f-info-links a {
+    color: #444;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.f-info-links a:hover {
+    color: #ff385c;
+    text-decoration: underline;
+}
+
+/* Tablet */
+
+@media (max-width: 992px) {
+    .site-footer {
+        padding: 26px 4%;
+    }
+
+    .footer-main {
+        gap: 18px;
+    }
+
+    .f-info-links {
+        gap: 12px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .site-footer {
+        margin-top: 3rem;
+        padding: 28px 5%;
+    }
+
+    .footer-main {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .f-info-brands {
+        align-items: center;
+    }
+
+    .f-info-socials {
+        gap: 16px;
+    }
+
+    .f-info-links {
+        justify-content: center;
+        gap: 12px 18px;
+        line-height: 1.6;
+    }
+}
+
+/* Extra Small Screens */
+
+@media (max-width: 380px) {
+    .footer-brand {
+        font-size: 1.35rem;
+    }
+
+    .f-info-links {
+        font-size: 0.8rem;
+        gap: 10px 14px;
+    }
+
+    .f-info-socials a {
+        width: 35px;
+        height: 35px;
+    }
+}
