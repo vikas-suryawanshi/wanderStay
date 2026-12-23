@@ -1,13 +1,30 @@
 .navbar{
-    background-color: white !important;
+    background-color: #fff !important;
+    padding: 12px 3%;
+    border-bottom: 1px solid #eeeeee !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+    z-index: 1050;
+}
+.navbar .container-fluid {
+    gap: 20px;
 }
 
+.navbar-brand{
+    display: inline-flex;
+    align-items: center;
+    margin-right: 20px;
+    padding: 0;
+}
 .navbar-brand img{
-    width: 100px;
-    height: auto;
+    width: 125px;
+    height: 48px;
     object-fit: contain;
 }
 
+.navbar-nav form[role="search"]{
+    align-items: center;
+    gap: 8px;
+}
 .nav-link{
     color: #222222 !important;
 }
@@ -27,8 +44,16 @@
     color: white !important;
 }
 .search-inp{
-    border-radius: 1.5rem !important;
-    padding: 0.5rem 2rem 0.5rem 2rem !important;
+    width: 260px;
+    min-height: 44px;
+    padding: 0.55rem 1.2rem !important;
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 25px !important;
+    border-color: #fff;
+    font-size: 0.9rem;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
 .navbar-account {
