@@ -1,64 +1,115 @@
-.navbar{
+.navbar {
     background-color: #fff !important;
     padding: 12px 3%;
     border-bottom: 1px solid #eeeeee !important;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
     z-index: 1050;
 }
+
 .navbar .container-fluid {
     gap: 20px;
 }
 
-.navbar-brand{
+/* Brand Logo */
+.navbar-brand {
     display: inline-flex;
     align-items: center;
     margin-right: 20px;
     padding: 0;
 }
-.navbar-brand img{
+
+.navbar-brand img {
     width: 125px;
     height: 48px;
     object-fit: contain;
 }
 
-.navbar-nav form[role="search"]{
+/* Navbar Search */
+
+.navbar-nav form[role="search"] {
     align-items: center;
     gap: 8px;
 }
-.nav-link{
-    color: #222222 !important;
-}
 
-.search-btn{
-    background-color: #fe424d !important;
-    color: white !important;
-    border-radius: 1rem !important;
-    padding: 0rem 1rem 0rem 1rem !important;
-}
-.search-btn i{
-    display: inline !important;
-    margin-right: 0.5rem !important;
-}
-.search-btn:hover{
-    background-color: #fe424d !important;
-    color: white !important;
-}
-.search-inp{
+.search-inp {
     width: 260px;
     min-height: 44px;
     padding: 0.55rem 1.2rem !important;
     border: 1px solid #e5e5e5 !important;
     border-radius: 25px !important;
-    border-color: #fff;
+    background-color: #fff;
     font-size: 0.9rem;
     box-shadow: none !important;
     transition: border-color 0.2s ease,
                 box-shadow 0.2s ease;
 }
 
+.search-inp:focus {
+    border-color: #ff385c !important;
+    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.10) !important;
+    outline: none;
+}
+
+.search-inp::placeholder {
+    color: #999;
+}
+
+/* Search Button */
+
+.search-btn {
+    min-height: 44px;
+    padding: 0 19px !important;
+    border: 1px solid #ff385c !important;
+    border-radius: 25px !important;
+    background-color: #ff385c !important;
+    color: #fff !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.search-btn i {
+    display: inline !important;
+    margin-right: 7px !important;
+}
+
+.search-btn:hover {
+    background-color: #e83252 !important;
+    border-color: #e83252 !important;
+    color: #fff !important;
+    box-shadow: 0 3px 10px rgba(255, 56, 92, 0.18);
+}
+
+/* Navbar Account Actions */
+
 .navbar-account {
+    display: flex;
     gap: 14px;
 }
+
+.navbar-account > .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 12px !important;
+    border-radius: 22px;
+    color: #333 !important;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+.navbar-account > .nav-link:hover {
+    background-color: #f7f7f7;
+    color: #ff385c !important;
+}
+
+/* Profile Button */
 
 .profile-nav-link,
 .profile-dropdown-toggle {
@@ -67,20 +118,25 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #e8e8e8;
+    flex-shrink: 0;
+    border: 1px solid #e5e5e5;
     border-radius: 50%;
     background: #fff;
     color: #333;
     text-decoration: none;
     cursor: pointer;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                color 0.2s ease;
 }
 
-.profile-nav-link:hover, .profile-dropdown-toggle:hover{
+.profile-nav-link:hover,
+.profile-dropdown-toggle:hover {
     border-color: #ff385c;
     color: #ff385c;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.09);
 }
+
 .navbar-profile-image {
     width: 100%;
     height: 100%;
@@ -91,21 +147,26 @@
 .profile-default-icon {
     font-size: 1.55rem;
 }
+
+/* Profile Dropdown */
+
 .profile-dropdown {
     position: relative;
+    display: inline-flex;
+    align-items: center;
 }
 
 .profile-dropdown-menu {
     display: none;
     position: absolute;
-    top: 100%;
+    top: calc(100% + 8px);
     right: 0;
-    width: 170px;
+    width: 180px;
     padding: 8px;
     background: #fff;
-    border: 1px solid #eee;
+    border: 1px solid #eeeeee;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     z-index: 1100;
 }
 
@@ -114,18 +175,19 @@
     display: block;
 }
 
-.profile-dropdown-menu a{
+.profile-dropdown-menu a {
     display: block;
     padding: 11px 12px;
     border-radius: 8px;
-    color: #222;
+    color: #333;
     text-decoration: none;
-    font-size: 0.95rem;
-    transition: background 0.2s ease, color 0.2s ease;
+    font-size: 0.92rem;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
 }
 
-.profile-dropdown-menu a:hover{
-    background: #fff0f3;
+.profile-dropdown-menu a:hover {
+    background-color: #fff0f3;
     color: #ff385c;
 }
 
@@ -133,32 +195,37 @@
     font-weight: 700;
 }
 
-/* notification bell */
+/* Notification Bell */
+
 .notification-nav-link {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin: 0 10px;
-    color: #222;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    color: #333;
     text-decoration: none;
     border-radius: 50%;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
 }
+
 .notification-nav-link i {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
 }
-.notification-nav-link:hover{
-    background-color: #f2f2f2;
+
+.notification-nav-link:hover {
+    background-color: #f7f7f7;
     color: #ff385c;
 }
 
 .notification-badge {
     position: absolute;
     top: 0;
-    right: 0;
+    right: -2px;
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
@@ -167,22 +234,125 @@
     justify-content: center;
     background-color: #ff385c;
     color: #fff;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     border-radius: 50px;
     border: 2px solid #fff;
 }
-/* Mobile navbar */
+
+/* Tablet Responsive */
+
+@media (max-width: 992px) {
+    .navbar {
+        padding: 10px 2%;
+    }
+
+    .navbar .container-fluid {
+        gap: 12px;
+    }
+
+    .navbar-brand img {
+        width: 110px;
+    }
+
+    .search-inp {
+        width: 200px;
+    }
+
+    .navbar-account {
+        gap: 8px;
+    }
+}
+
+/* Mobile Navbar */
 
 @media (max-width: 767px) {
+    .navbar {
+        padding: 10px 4%;
+    }
+
+    .navbar .container-fluid {
+        gap: 8px;
+    }
+
+    .navbar-brand img {
+        width: 110px;
+        height: 44px;
+    }
+
+    .navbar-toggler {
+        padding: 7px 10px;
+        border: 1px solid #e5e5e5;
+        border-radius: 9px;
+        box-shadow: none !important;
+    }
+
+    .navbar-collapse {
+        padding: 16px 0 8px;
+        border-top: 1px solid #eeeeee;
+        margin-top: 10px;
+    }
+
+    .navbar-nav form[role="search"] {
+        width: 100%;
+        margin-bottom: 14px;
+    }
+
+    .search-inp {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .search-btn {
+        padding: 0 15px !important;
+    }
+
     .navbar-account {
         align-items: flex-start !important;
-        gap: 8px;
-        padding-top: 12px;
+        gap: 10px;
+        padding-top: 10px;
+    }
+
+    .navbar-account > .nav-link {
+        padding: 9px 12px !important;
+    }
+
+    .notification-nav-link {
+        margin: 0;
     }
 
     .profile-dropdown-menu {
         left: 0;
         right: auto;
+    }
+    .navbar-nav {
+    width: 100%;
+}
+
+.navbar-account {
+    width: 100%;
+}
+}
+
+/* Extra Small Screens */
+
+@media (max-width: 380px) {
+    .navbar-brand img {
+        width: 95px;
+    }
+
+    .search-btn {
+        padding: 0 11px !important;
+        font-size: 0.82rem;
+    }
+
+    .search-btn i {
+        margin-right: 4px !important;
+    }
+
+    .search-inp {
+        font-size: 0.82rem;
+        padding-left: 12px !important;
     }
 }
