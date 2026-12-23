@@ -30,9 +30,11 @@
       </div>
 
       <!-- navbar account actions -->
-      <div class="navbar-nav ms-auto align-items-md-center navbar-account">
+      <div class="navbar-nav ms-md-auto align-items-md-center navbar-account">
+        <!-- hosting -->
         <a href="/listings/new" class="nav-link">Start Hosting</a>
         <% if(currUser) {%>
+          <!-- notifications -->
           <a href="/notifications" class="notification-nav-link" aria-lebel="Notifications" title="Notifications">
             <i class="fa-regular fa-bell"></i>
             <% if(unreadCount > 0) {%>
@@ -41,8 +43,7 @@
               </span>
             <% } %>
           </a>
-        <% } %>
-        <% if(currUser) {%>
+          <!-- profile  -->
           <a class="profile-nav-link" href="/profile" aria-label="My Profile" title="My Profile">
             <% if(currUser.image && currUser.image.url) {%>
               <img
@@ -55,6 +56,7 @@
             <% } %>
           </a>
         <% } else { %>
+          <!-- guest account dropdown -->
           <div class="profile-dropdown">
             <button type="button" class="profile-dropdown-toggle" aria-label="Open account menu"
             aria-expanded="false">
