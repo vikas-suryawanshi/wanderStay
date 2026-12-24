@@ -34,7 +34,10 @@ module.exports.markAllRead = async (req,res)=> {
 module.exports.deleteNotification = async(req,res) => {
     let { id } = req.params;
 
-    const notification = await Notification.findByIdAndDelete(id);
+    const notification = await Notification.findByIdAndDelete({
+        _id:id,
+        recipient:req.user._id,
+    });
     if(!notification){
         req.flash("error", "notification not  found");
         return res.redirect("/notifications")
