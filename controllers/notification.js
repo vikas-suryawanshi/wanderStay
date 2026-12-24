@@ -30,3 +30,14 @@ module.exports.markAllRead = async (req,res)=> {
     req.flash("success","All notifications mark as read.")
     res.redirect("/notifications");
 };
+
+module.exports.deleteNotification = async(req,res) => {
+    let { id } = req.params;
+
+    const notification = await Notification.findByIdAndDelete(id);
+    if(!notification){
+        
+    }
+    req.flash("success", "delete notification successfully.");
+    res.redirect("/listings");
+}
