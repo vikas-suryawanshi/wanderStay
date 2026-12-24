@@ -13,4 +13,7 @@ router.route("/notifications/read-all")
 router.route("/notifications/:id/read")
 .post(isLoggedIn,wrapAsync(notificationController.markAsRead));
 
+router.route("/notifications/:id")
+.delete(isLoggedIn,wrapAsync(notificationController.deleteNotification));
+
 module.exports = router;
