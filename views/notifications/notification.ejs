@@ -63,6 +63,14 @@
                         <% } %>
                     </button>
                 </form>
+                <!-- delete notification -->
+                <form action="/notifications/<%= notification._id %>?_method=DELETE" method="POST">
+                    <button type="submit" class="delete-notification-btn"
+                    aria-label="Delete notification"
+                    title="Delete notification">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </form>
             <% } %>
         <% } %>
     </div>
