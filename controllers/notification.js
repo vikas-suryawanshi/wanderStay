@@ -39,7 +39,7 @@ module.exports.deleteNotification = async(req,res) => {
         recipient:req.user._id,
     });
     if(!notification){
-        req.flash("error", "notification not  found");
+        req.flash("error", "Notification not found or already deleted.");
         return res.redirect("/notifications")
     }
     req.flash("success", "Notification deleted successfully.");
