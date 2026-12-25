@@ -42,6 +42,6 @@ module.exports.deleteNotification = async(req,res) => {
         req.flash("error", "notification not  found");
         return res.redirect("/notifications")
     }
-    req.flash("success", "delete notification successfully.");
+    req.flash("success", "Notification deleted successfully.");
     res.redirect("/notifications");
 }
