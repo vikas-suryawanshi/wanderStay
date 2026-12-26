@@ -64,7 +64,7 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
     padding: 16px 18px;
     border: 1px solid #ebebeb;
     border-radius: 15px;
