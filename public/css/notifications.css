@@ -11,7 +11,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    margin-bottom: 31px;
+    margin-bottom: 2rem;
 }
 
 .notification-header h2 {
