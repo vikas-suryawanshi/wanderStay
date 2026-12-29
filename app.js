@@ -118,21 +118,7 @@ app.use(async(req,res,next)=>{
     next();
 });
 
-// connect database
-main()
-.then(()=>{
-    console.log("connected succesfully");
-    startBookingSchedular();
-    console.log("Booking schedular started succesfully");
-}).catch((err)=>{
-    console.log(err);
-})
-
-async function main() {
-    await mongoose.connect('mongodb://127.0.0.1:27017/WanderStay');
-}
-
-
+// Routes
 
 app.use("/listings",listingsRouter);
 app.use("/listings/:id/reviews",reviewsRouter);
@@ -149,14 +135,33 @@ app.use((req,res,next)=>{
     next(new ExpressError(404,"page not found"));
 })
 
-// global middlewares
+// Gobal error handler
 app.use((err,req,res,next)=>{
     console.error("GLOBAL ERROR:",err);
-    let {status=500,message="something went wrong"}=err;
-    res.status(status).render("error.ejs" ,{message});
-})
 
-// for listning app
-app.listen(port,()=>{
-    console.log("port is listeing on port is 8080");
-})
+    const status = err.status || 500;
+
+    const message = process.env.NODE_ENV === "production"?(status >= 500 ? "Something went wrong. Please try again later.": err.message):err.message || "Something went wrong.";
+
+    res.status(status).render("error.ejs" ,{message});
+});
+
+//start application
+async function startServer(){
+    try{
+        await mongoose.connect(MONGO_URL);
+        console.log("MongoDB connected successfully.");
+
+        startBookingSchedular();
+        console.log("Booking schedular started successfully.");
+
+        app.listen(PORT, () => {
+            console.log(`wanderStay server running on port ${PORT}`);
+        });
+    } catch(err) {
+        console.error("Application startup failed:", err);
+        process.exit(1);
+    }
+}
+
+startServer();
