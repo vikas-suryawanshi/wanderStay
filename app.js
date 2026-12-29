@@ -89,10 +89,34 @@ const sessionOption = {
 app.use(session(sessionOption));
 app.use(flash());
 
-
+// Passport configuration
 const passport = require("passport");
 const localStrategy = require("passport-local");
 const User = require("./models/user.js");
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.use(new localStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+// Global locals
+app.use(async(req,res,next)=>{
+    res.locals.success = req.flash("success");
+    res.locals.error = req.flash("error");
+    res.locals.currUser = req.user;
+
+    if(req.user){
+        res.locals.unreadCount = await Notification.countDocuments({
+            recipient:req.user._id,
+            isRead:false,
+        });
+    }else{
+        res.locals.unreadCount = 0;
+    }
+    next();
+});
 
 // connect database
 main()
@@ -109,27 +133,6 @@ async function main() {
 }
 
 
-// use passport initalize
-app.use(passport.initialize());
-app.use(passport.session());
-passport.use(new localStrategy(User.authenticate()));
-passport.serializeUser(User.serializeUser());
-passport.deserializeUser(User.deserializeUser());
-
-app.use(async(req,res,next)=>{
-    res.locals.success=req.flash("success");
-    res.locals.error=req.flash("error");
-    res.locals.currUser=req.user;
-    if(req.user){
-        res.locals.unreadCount = await Notification.countDocuments({
-            recipient:req.user._id,
-            isRead:false,
-        });
-    }else{
-        res.locals.unreadCount = 0;
-    }
-    next();
-})
 
 app.use("/listings",listingsRouter);
 app.use("/listings/:id/reviews",reviewsRouter);
