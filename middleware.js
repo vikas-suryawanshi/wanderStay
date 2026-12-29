@@ -18,17 +18,17 @@ const sameId = (first,second) => {
 // helper validate mongodb ids
 const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
 
-//
+// Aunthetication middleware
 module.exports.isLoggedIn = (req,res,next)=>{
     if(!req.isAuthenticated()){
         if(req.headers.accept?.includes("application/json")){
-            req.session.redirectUrl="/listings";
+            req.session.redirectUrl = "/listings";
         }else{
-            req.session.redirectUrl=req.originalUrl;
+            req.session.redirectUrl = req.originalUrl;
         }
         req.flash("error",
-            "You must be logged in to perform this action.Please log in and try again.");
-            return res.redirect("/login");
+            "You must be logged in to perform this action. Please log in and try again.");
+        return res.redirect("/login");
     }
     next();
 }
@@ -36,16 +36,22 @@ module.exports.isLoggedIn = (req,res,next)=>{
 // save redirect url
 module.exports.saveRedirectUrl=(req,res,next)=>{
     if(req.session.redirectUrl){
-        res.locals.redirectUrl=req.session.redirectUrl;
+        res.locals.redirectUrl = req.session.redirectUrl;
     }
     next();
 }
 
-// is owner middleware
+// Listing owner middleware
 module.exports.isOwner=async(req,res,next)=>{
-    let {id}=req.params;
+    let {id} = req.params;
+    if(!isValidId(id)){
+        return next(new ExpressError(404, "Listing Not Found"));
+    }
     let listing = await Listing.findById(id);
-    if(!listing.owner._id.equals(res.locals.currUser._id)){
+    if(!listing){
+        return next(new ExpressError(404,"Listing Not Found"));
+    }
+    if(!listing.owner || !sameId(listing.owner , res.locals.currUser?._id)){
         req.flash("error","you don`t have a permitted to modify this listing");
         return res.redirect(`/listings/${id}`);
     }
