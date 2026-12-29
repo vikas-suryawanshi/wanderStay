@@ -1,15 +1,32 @@
-if(process.env.NODE_ENV != "production"){
-    require('dotenv').config();
+// load enviroment variables
+if(process.env.NODE_ENV !== "production"){
+    require("dotenv").config();
 }
-const cashfree = require("./config/cashfree.js");
+
+
 const express=require("express");
 const app=express();
-const port=8080;
-
 const mongoose=require("mongoose");
-// viewsand public file require
 const path=require("path");
 
+// configuration
+const PORT = process.env.PORT || 8080;
+const MONGO_URL = process.env.MONGO_URL;
+
+// validate required enviorment variables
+if(!MONGO_URL){
+    throw new Error("MONGO_URL is missing in enviroment variables.")
+}
+if(!process.env.SESSION_SECRET){
+    throw new Error("SESSION_SECRET is missing in environment variables.")
+}
+
+// trust proxy in production (required for secure cookies behind proxy)
+if(process.env.NODE_ENV === "production"){
+    app.set("trust proxy", 1);
+}
+
+// views and public files
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
 app.use(express.static(path.join(__dirname,"public")));
