@@ -58,10 +58,20 @@ module.exports.isOwner=async(req,res,next)=>{
     next();
 }
 
+
+// Review Author middleware
 module.exports.isAuthor=async(req,res,next)=>{
     let {id,reviewId}=req.params;
+    if(!isValidId(id) || !isValidId(reviewId)){
+        req.flash("error", "Review Not Found. Please try again.");
+        return res.redirect("/listings");
+    }
     let review =await Review.findById(reviewId);
-        if(!review.author._id.equals(res.locals.currUser._id)){
+    if(!review){
+        req.flash("error", "Review Not Found. Please try again.");
+        return res.redirect(`/listings/${id}`);
+    }
+        if(!review.author || !sameId(review.author, res.locals.currUser?._id)){
             req.flash("error",
                 "you don`t have permission to delete this review while you are not author to this review!");
             return res.redirect(`/listings/${id}`);
@@ -71,9 +81,9 @@ module.exports.isAuthor=async(req,res,next)=>{
 
 // validate listing middleware
 module.exports.validateListing=(req,res,next)=>{
-    let {error}=listingSchema.validate(req.body);
+    const { error } = listingSchema.validate(req.body);
     if(error){
-        let errMsg=error.details.map((el)=>el.message).join(",");
+        const errMsg = error.details.map((el)=>el.message).join(",");
         throw new ExpressError(400,errMsg);
     }else{
         next();
@@ -82,15 +92,16 @@ module.exports.validateListing=(req,res,next)=>{
 
 // validate review middleware
 module.exports.validatereview=(req,res,next)=>{
-    let {error}=reviewSchema.validate(req.body);
+    const { error } = reviewSchema.validate(req.body);
     if(error){
-        let errMsg=error.details.map((el)=>el.message).join(",");
+        const errMsg = error.details.map((el)=>el.message).join(",");
         throw new ExpressError(400,errMsg);
     }else{
         next();
     }
 }
 
+// validate Booking Owner
 module.exports.isBookingOwner = async(req,res,next)=>{
     let {id} = req.params;
     const booking = await Booking.findById(id).populate("listing");
