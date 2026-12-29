@@ -30,19 +30,29 @@ if(process.env.NODE_ENV === "production"){
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
 app.use(express.static(path.join(__dirname,"public")));
+
+// Request parsers
 app.use(express.urlencoded({extended:true}));
-app.use(express.json({verify: (req,res,buf)=> {req.rawBody = buf.toString("utf-8")}}));
-// method override require
-const methodOveride=require("method-override");
+app.use(express.json({
+    verify: (req,res,buf)=> {
+        req.rawBody = buf.toString("utf-8")
+    }
+}));
+
+// method override
+const methodOveride = require("method-override");
 app.use(methodOveride("_method"));
+
+
 // require ejs mate
-const ejsMate=require("ejs-mate");
+const ejsMate = require("ejs-mate");
 app.engine("ejs",ejsMate);
+
 // require utils folder
-const wrapAsync=require("./utils/wrapAsync.js");
 const ExpressError=require("./utils/ExpressError.js");
 const Notification = require("./models/notification.js");
 const startBookingSchedular = require("./utils/bookingSchedular.js");
+
 // require routes folder
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
@@ -53,10 +63,33 @@ const profileRouter = require("./routes/profile.js");
 const hostRouter = require("./routes/host.js");
 const notificationRouter = require("./routes/notification.js");
 const paymentRouter = require("./routes/payment.js");
-// express sesion
+
+// session configuration
 const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
 const flash = require("connect-flash");
+
+const sessionOption = {
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store:MongoStore.create({
+        mongoUrl: MONGO_URL,
+    }),
+
+    cookie:{
+        maxAge:7*24*60*60*1000,
+        httpOnly:true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+    }
+};
+
+// use session and flash
+app.use(session(sessionOption));
+app.use(flash());
+
+
 const passport = require("passport");
 const localStrategy = require("passport-local");
 const User = require("./models/user.js");
@@ -74,23 +107,7 @@ main()
 async function main() {
     await mongoose.connect('mongodb://127.0.0.1:27017/WanderStay');
 }
-const sessionOption = {
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: true,
-    store:MongoStore.create({
-        mongoUrl:process.env.MONGO_URL,
-    }),
-    cookie:{
-        expires:Date.now()+7*24*60*60*1000,
-        maxAge:7*24*60*60*1000,
-        httpOnly:true,
-    }
-}
 
-// use session and flash
-app.use(session(sessionOption));
-app.use(flash());
 
 // use passport initalize
 app.use(passport.initialize());
