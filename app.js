@@ -146,7 +146,7 @@ app.use((err,req,res,next)=>{
     res.status(status).render("error.ejs" ,{message});
 });
 
-//start application
+//start application after dtabase connected
 async function startServer(){
     try{
         await mongoose.connect(MONGO_URL);
