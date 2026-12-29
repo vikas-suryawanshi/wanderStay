@@ -71,12 +71,16 @@ module.exports.isAuthor=async(req,res,next)=>{
         req.flash("error", "Review Not Found. Please try again.");
         return res.redirect(`/listings/${id}`);
     }
-        if(!review.author || !sameId(review.author, res.locals.currUser?._id)){
-            req.flash("error",
-                "you don`t have permission to delete this review while you are not author to this review!");
-            return res.redirect(`/listings/${id}`);
-        }
-        next();
+    if (!sameId(review.listing, id)) {
+        req.flash("error", "Invalid review request.");
+        return res.redirect(`/listings/${id}`);
+    }
+    if(!review.author || !sameId(review.author, res.locals.currUser?._id)){
+        req.flash("error",
+            "you don`t have permission to delete this review while you are not author to this review!");
+        return res.redirect(`/listings/${id}`);
+    }
+    next();
 }
 
 // validate listing middleware
@@ -103,15 +107,26 @@ module.exports.validatereview=(req,res,next)=>{
 
 // validate Booking Owner
 module.exports.isBookingOwner = async(req,res,next)=>{
-    let {id} = req.params;
+    const {id} = req.params;
+
+    if(!isValidId(id)){
+        req.flash("error", "Invalid booking request.");
+        return res.redirect("/host/bookings");
+    }
     const booking = await Booking.findById(id).populate("listing");
+
     if(!booking){
         req.flash("error","Booking not found. Please try again.");
-        return res.redirect(`/host/bookings/${req.params.id}`);
+        return res.redirect(`/host/bookings`);
     }
-    if(!booking.listing.owner._id.equals(res.locals.currUser._id)){
+
+    if(!booking.listing || !booking.listing.owner){
+        return next(new ExpressError(404, "Booking listing not found."));
+    }
+
+    if(!sameId(booking.listing.owner, res.locals.currUser?._id)){
         req.flash("error","You are not authorized to change this booking status.");
-        return res.redirect(`/host/bookings/${req.params.id}`);
+        return res.redirect(`/host/bookings/${id}`);
     }
     next();
 }
