@@ -1,9 +1,24 @@
+const mongoose = require("mongoose");
+
 const Listing = require("./models/listing");
 const Booking = require("./models/booking.js");
 const Review = require("./models/review.js");
+
 const {listingSchema,reviewSchema}=require("./Schema/Schema.js");
 const ExpressError=require("./utils/ExpressError.js");
 
+// Helper safely handle mongodb ids
+
+const sameId = (first,second) => {
+    const firstId = first?._id || first;
+    const secondId = second?._id || second;
+    return String(firstId) === String(secondId);
+};
+
+// helper validate mongodb ids
+const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
+
+//
 module.exports.isLoggedIn = (req,res,next)=>{
     if(!req.isAuthenticated()){
         if(req.headers.accept?.includes("application/json")){
