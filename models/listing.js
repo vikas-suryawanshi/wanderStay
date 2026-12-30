@@ -13,11 +13,12 @@ const listingSchema=new Schema({
     },
     price:{
         type:Number,
+        min:[0, "Price cannot be negative."],
     },
     image: {
         url:String,
         filename:String,
-    },          
+    },
     location:{
         type:String,
     },
@@ -53,7 +54,15 @@ const listingSchema=new Schema({
         },
         coordinates: {
             type: [Number],
-            required: true
+            required: true,
+            validate:{
+                validator: function(coordinates) {
+                    return (
+                        coordinates.length === 2 && coordinates[0] >= -180 && coordinates[0] <=180 && coordinates[1] >=-90 && coordinates[1] <= 90
+                    );
+                },
+                message:"Invalid GeoJSON coordinates."
+            }
         }
     },
 },{timestamps:true});
