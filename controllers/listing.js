@@ -11,9 +11,9 @@ module.exports.index = async (req,res)=>{
     if(search){
         search = search.trim();
     }
-    let allListings=await Listing.find({});
+    let allListings;
     if(search){
-        allListings=await Listing.find({
+        allListings = await Listing.find({
             $or:[
                 {
                     location:{
@@ -32,68 +32,75 @@ module.exports.index = async (req,res)=>{
                         $regex:search,
                         $options:"i",
                     }
-                },
-                {
-                    location:{
-                        $regex:search,
-                        $options:"i",
-                    }
                 }
             ]
         });
+    }else{
+        allListings = await Listing.find({});
     }
+
+    // find recommended listings
     let recommendedListings = [];
     if(req.user){
         const user = await User.findById(req.user._id).populate("wishlist");
-        const bookings = await Booking.find({user:req.user._id, status:"completed"}).populate("listing");
-        const categoryScores = {};
-        for(const listing of user.wishlist){
-            if(!listing){
-                continue;
-            }
-            const category = listing.category;
-            categoryScores[category] = (categoryScores[category] || 0)+5;
-        }
-        for(const booking of bookings){
-            if(!booking.listing){
-                continue;
-            }
-            const category = booking.listing.category;
-            categoryScores[category] = (categoryScores[category] || 0)+3;
-        }
-        const preferedCategories = Object.entries(categoryScores).sort((a,b)=> b[1]-a[1]).map(item => item[0]);
-        if(preferedCategories.length > 0){
-            recommendedListings = await Listing.find(
-                {
-                    category:{$in: preferedCategories},
-                    _id:{$nin: user.wishlist.filter(listing => listing).map(listing => listing._id)},
-                    owner:{$ne: req.user._id},
+        if(user){
+            const bookings = await Booking.find({user:req.user._id, status:"completed"}).populate("listing");
+            const categoryScores = {};
+            for(const listing of user.wishlist){
+                if(!listing){
+                    continue;
                 }
-            );
+                const category = listing.category;
+                categoryScores[category] = (categoryScores[category] || 0)+5;
+            }
+            for(const booking of bookings){
+                if(!booking.listing){
+                    continue;
+                }
+                const category = booking.listing.category;
+                categoryScores[category] = (categoryScores[category] || 0)+3;
+            }
+            const preferedCategories = Object.entries(categoryScores).sort((a,b)=> b[1]-a[1]).map(item => item[0]);
+            if(preferedCategories.length > 0){
+                recommendedListings = await Listing.find(
+                    {
+                        category:{$in: preferedCategories},
+                        _id:{$nin: user.wishlist.filter(listing => listing).map(listing => listing._id)},
+                        owner:{$ne: req.user._id},
+                    }
+                );
+            }
+            recommendedListings.sort((a,b)=>{
+                return preferedCategories.indexOf(a.category)-preferedCategories.indexOf(b.category)
+            });
+            recommendedListings = recommendedListings.slice(0,4);
         }
-        recommendedListings.sort((a,b)=>{
-            return preferedCategories.indexOf(a.category)-preferedCategories.indexOf(b.category)
-        });
-        recommendedListings = recommendedListings.slice(0,4);
     }
+
+    // show popular listings in index page
+
     let popularListings = [];
     if(!search){
-        const bookings = await Booking.find({status:"completed"}).select("listing");
+        const bookings = await Booking.find({status:"completed"}).select("listing").lean();
         const bookingCounts = {};
         for(const booking of bookings){
             if(!booking.listing) continue;
             const listingId = booking.listing.toString();
             bookingCounts[listingId] = (bookingCounts[listingId]||0)+1;
         }
-        const allPopularListings = await Listing.find({}).populate("reviews");
+        const allPopularListings = await Listing.find({}).populate({
+            path: "reviews",
+            select: "rating"
+        });
 
         for(const listing of allPopularListings){
             const completedBookings = bookingCounts[listing._id.toString()] || 0;
 
-            const reviewCount = listing.reviews.length;
+            const validReviews = listing.reviews.filter(review => review);
+            const reviewCount = validReviews.length;
             let averageRating = 0;
             if(reviewCount > 0){
-                const totalRating = listing.reviews.reduce((sum,review) => {
+                const totalRating = validReviews.reduce((sum,review) => {
                     return sum+review.rating;
                 },0);
                 averageRating = totalRating/reviewCount;
