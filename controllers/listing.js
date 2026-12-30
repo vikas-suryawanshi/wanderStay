@@ -177,41 +177,50 @@ module.exports.showListing = async(req,res)=>{
 module.exports.renderEditForm = async(req,res)=>{
     let {id}=req.params;
     const listing=await Listing.findById(id);
-    let originalImageUrl=listing.image.url;
-    originalImageUrl=originalImageUrl.replace("/upload","/upload/h_300/w_250");
     if(!listing){
-        req.flash("error","if you requested listings are does not exist!")
+        req.flash("error","The property you're looking for does not exist.")
         return res.redirect(`/listings`)
     }
+    let originalImageUrl = listing.image?.url || "";
+    originalImageUrl=originalImageUrl.replace("/upload","/upload/h_300/w_250");
     res.render("listings/edit.ejs",{listing,originalImageUrl,source:req.query.source});
 };
 
 module.exports.updateListing = async(req,res)=>{
     let {id}=req.params;
-    let updateListing = await Listing.findByIdAndUpdate(id,(req.body.listing));
+    let updateListing = await Listing.findByIdAndUpdate(id,req.body.listing,{ new:true , runValidators: true });
+
+    if(!updateListing){
+        req.flash("error", "The property you're looking for does not exist.");
+        return res.redirect("/listings");
+    }
     if(req.file){
         let url = req.file.path;
         let filename = req.file.filename;
-        updateListing.image={url ,filename};
+        updateListing.image = {url ,filename};
         await updateListing.save();
     };
+
+    req.flash("success","Your property has been successfully updated.");
     if(req.query.source == "myProperties"){
-        req.flash("success","listing update successfully!");
         return res.redirect("/host/properties");
     }
-    req.flash("success","listing update successfully!");
     res.redirect(`/listings/${id}`)
-
 };
 
 
 module.exports.destroyListing = async(req,res)=>{
-    let {id}=req.params;
-    const deleteLsiting=await Listing.findByIdAndDelete(id);
+    let {id} = req.params;
+    const deleteListing = await Listing.findByIdAndDelete(id);
+    if(!deleteListing){
+        req.flash("error", "The property you're trying to delete does not exist.");
+        return res.redirect("/listings");
+    }
+
+    req.flash("success","Your property has been successfully deleted.");
+
     if(req.query.source == "myProperties"){
-        req.flash("success","delete listing succesfully!");
         return res.redirect("/host/properties");
     }
-    req.flash("success","delete listing succesfully!");
     res.redirect("/listings");
 };
