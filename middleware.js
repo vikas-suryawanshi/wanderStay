@@ -66,13 +66,27 @@ module.exports.isAuthor=async(req,res,next)=>{
         req.flash("error", "Review Not Found. Please try again.");
         return res.redirect("/listings");
     }
+
+    const listing = await Listing.findById(id);
+
+    if (!listing) {
+        req.flash("error", "Listing not found. Please try again.");
+        return res.redirect("/listings");
+    }
+
+    // Verify that this review belongs to this listing
+    const reviewExists = listing.reviews.some((review) =>
+        sameId(review, reviewId)
+    );
+
+    if (!reviewExists) {
+        req.flash("error", "Invalid review request.");
+        return res.redirect(`/listings/${id}`);
+    }
+
     let review =await Review.findById(reviewId);
     if(!review){
         req.flash("error", "Review Not Found. Please try again.");
-        return res.redirect(`/listings/${id}`);
-    }
-    if (!sameId(review.listing, id)) {
-        req.flash("error", "Invalid review request.");
         return res.redirect(`/listings/${id}`);
     }
     if(!review.author || !sameId(review.author, res.locals.currUser?._id)){
