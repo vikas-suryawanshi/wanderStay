@@ -120,26 +120,36 @@ module.exports.renderNewForm = (req,res)=>{
 };
 
 module.exports.newListing = async (req,res)=>{
-    let responce = await geocodingClient.forwardGeocode({
+    let response = await geocodingClient.forwardGeocode({
         query: req.body.listing.location,
         limit: 1,
-    })
-    .send()
+    }).send();
+
+    if(!response.body.features.length){
+        req.flash("error", "Location could not be found. Please enter a valid Location");
+        return res.redirect("/listings/new");
+    }
+
+    if(!req.file){
+        req.flash("error", "Please upload a property image.");
+        return res.redirect("/listings/new");
+    }
     let url = req.file.path;
     let filename = req.file.filename;
-    const newListing=new Listing(req.body.listing);
-    newListing.image={url ,filename};
-    newListing.owner=req.user._id;
-    newListing.geometry=responce.body.features[0].geometry;
+    const newListing = new Listing(req.body.listing);
+
+    newListing.image = {url ,filename};
+    newListing.owner = req.user._id;
+    newListing.geometry = response.body.features[0].geometry;
+
     await newListing.save();
+    req.flash("success", "Your property has been successfully published on WanderStay.");
+
     if(req.query.source == "myProperties"){
-        req.flash("success", "Congratulations! Your property is now live on WanderStay.");
         return res.redirect("/host/properties");
     }else if(req.query.source == "hostDashboard"){
-        req.flash("success", "Congratulations! Your property is now live on WanderStay.");
         return res.redirect("/host/dashboard");
     }
-    req.flash("success", "Congratulations! Your property is now live on WanderStay.");
     res.redirect("/listings");
 };
 
@@ -149,11 +159,18 @@ module.exports.showListing = async(req,res)=>{
     .populate({path:"reviews",populate:{path:"author"}})
     .populate("owner");
     if(!listings){
-        req.flash("error","if you requested listings are does not exist!")
+        req.flash("error","The property you're looking for does not exist.")
         return res.redirect(`/listings`)
     }
-    let similarProperties = await Listing.find({_id:{$ne: listings._id},location: listings.location, price:{$gte: listings.price-1000, $lte: listings.price+1000},category:listings.category});
-    similarProperties = similarProperties.slice(0,4);
+    let similarProperties = await Listing.find({
+        _id: {$ne: listings._id},
+        location: listings.location,
+        price: {
+            $gte: listings.price-1000,
+            $lte: listings.price+1000
+        },
+        category:listings.category
+    }).limit(4)
     res.render("listings/show.ejs",{listings,similarProperties});
 };
 
