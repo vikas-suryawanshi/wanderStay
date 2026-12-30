@@ -22,6 +22,8 @@ const userSchema = new Schema({
     },
     phone:{
         type:String,
+        trim:true,
+        set:value => value === ""? undefined : value,
         match: /^[0-9]{10}$/,
     },
     bio:{
