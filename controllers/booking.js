@@ -4,6 +4,10 @@ const Notification = require("../models/notification")
 
 module.exports.getBookingForm = async(req,res)=>{
     let listings = await Listing.findById(req.params.id);
+    if(!listings){
+        req.flash("error", "This property is no longer available.")
+        return res.redirect("/listings/")
+    }
     res.render("listings/booking.ejs",{listings});
 };
 
@@ -16,7 +20,16 @@ module.exports.getAvailability = async(req,res)=>{
             error:"Listing not found."
         })
     }
-    const bookings = await Booking.find({listing:id, status:{$ne:"cancelled"}}).select("checkIn checkOut");
+    const bookings = await Booking.find({
+        listing:id,
+        $or:[
+            {status:"confirmed"},
+            {
+                status:"pending",
+                paymentExpiry:{$gt:new Date()}
+            }
+        ]
+    }).select("checkIn checkOut");
 
     const unAvailableDates = bookings.map(booking => ({
         checkIn : booking.checkIn,
