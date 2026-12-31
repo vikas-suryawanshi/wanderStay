@@ -22,12 +22,22 @@ const bookingSchema = new Schema({
     checkOut:{
         type:Date,
         required:true,
+        validate: {
+            validator: function (value){
+                return !this.checkIn || value > this.checkIn;
+            },
+            message:"Check-out date must be after check-in date.",
+        },
     },
 
     guests:{
         type:Number,
         required:true,
         min:1,
+        validate:{
+            validator: Number.isInteger,
+            message:"Number of guests must be whole number."
+        }
     },
 
     totalPrice:{
@@ -90,6 +100,6 @@ bookingSchema.index(
         }
     }
 );
-const Booking = new mongoose.model("Booking",bookingSchema);
+const Booking = mongoose.model("Booking",bookingSchema);
 
 module.exports = Booking;
