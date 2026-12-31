@@ -164,15 +164,19 @@ module.exports.updateHostBookingStatus = async(req,res)=>{
     let {id} = req.params;
     let status = req.body.status;
     const booking = await Booking.findById(id).populate("user").populate({path:"listing",populate:{path:"owner"}});
+
     if(!booking){
         req.flash("error","Booking not found. Please try again.");
         return res.redirect(`/host/bookings/${req.params.id}`);
     }
-    if(booking.listing.owner._id.toString() !== req.user._id.toString()){
+
+    if(!booking.listing?.owner || booking.listing.owner._id.toString() !== req.user._id.toString()){
         req.flash("error","You are not authorized to update this booking.");
         return res.redirect("/host/bookings");
     }
+    
     let previousStatus = booking.status;
+
     if(booking.status === status){
         req.flash("error","The booking is already in this status.");
         return res.redirect(`/host/bookings/${req.params.id}`);
@@ -197,7 +201,8 @@ module.exports.updateHostBookingStatus = async(req,res)=>{
     }else {
         req.flash("error", "This status change is not allowed.");
     }
-    if(status === "cancelled" && previousStatus !== "cancelled" && booking.status === "cancelled"){
+
+    if(status === "cancelled" && previousStatus !== "cancelled" && booking.status === "cancelled" && booking.user?._id){
         await Notification.create({
             recipient:booking.user._id,
             type:"cancellation",
@@ -219,12 +224,13 @@ module.exports.hostBookings = async(req,res)=>{
 module.exports.showHostBooking = async(req,res)=>{
     let {id} = req.params;
     let currUser = req.user._id;
-    const booking = await Booking.findById(id).populate("listing").populate("user");
+
+    const booking = await Booking.findById(id).populate({path:"listing", populate:{path:"owner"}}).populate("user");
     if(!booking){
         req.flash("error","Booking not found. Please try again.");
         return res.redirect("/host/bookings");
     }
-    if(!(currUser.equals(booking.listing.owner._id))){
+    if(!booking.listing?.owner ||  !currUser.equals(booking.listing.owner._id)){
         req.flash("error", "You are not authorized to view this booking.");
         return res.redirect("/host/bookings");
     }
