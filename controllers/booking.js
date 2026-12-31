@@ -40,27 +40,37 @@ module.exports.getAvailability = async(req,res)=>{
 
 
 module.exports.createBooking = async(req,res)=>{
-    let listing = await Listing.findById(req.params.id).populate("owner");
+    const listing = await Listing.findById(req.params.id);
+
     if(!listing){
         req.flash("error","This listing is no longer available.");
         return res.redirect("/listings");
     }
     let user = req.user._id;
     let {checkIn,checkOut,guests} = req.body;
+
     if(!checkIn || !checkOut || !guests){
         req.flash("error","Please fill in all booking details correctly.");
         return res.redirect(`/listings/${req.params.id}`);
     }
+
     checkIn = new Date(checkIn);
     checkOut = new Date(checkOut);
+    guests = Number(guests);
+    if(!Number.isInteger(guests) || guests < 1){
+        req.flash("error","Please enter a valid number of guests.")
+        return res.redirect(`/listings/${req.params.id}/book`);
+    }
 
-    if(checkIn>=checkOut){
+    if(Number.isNaN(checkIn.getTime()) || Number.isNaN(checkOut.getTime()) || checkIn >= checkOut){
         req.flash("error","Please select valid check-in and check-out dates.");
         return res.redirect(`/listings/${req.params.id}/book`);
     }
 
-    let existingBookings = await Booking.find({
+    let existingBookings = await Booking.findOne({
         listing: req.params.id,
+        checkIn:{$lt:checkOut},
+        checkOut:{$gt:checkIn},
         $or: [
             {
                 status:"confirmed"
@@ -73,14 +83,12 @@ module.exports.createBooking = async(req,res)=>{
             }
         ]
     });
-    for(const booking of existingBookings){
-        if(!(booking.checkOut<=checkIn || checkOut<=booking.checkIn)){
-            req.flash("error","These dates are not available. Please select different dates.");
-            return res.redirect(`/listings/${req.params.id}`);
-        }
+    if(existingBookings){
+        req.flash("error","These dates are not available. Please select diffrent dates.");
+        return res.redirect(`/listings/${req.params.id}`);
     }
     let numberOfNights = (checkOut-checkIn)/(24*60*60*1000);
-    let totalPrice = (listing.price * numberOfNights)*1.18;
+    let totalPrice = Number(((listing.price * numberOfNights)*1.18).toFixed(2));
 
     let booking = new Booking({
         user:user,
@@ -93,6 +101,7 @@ module.exports.createBooking = async(req,res)=>{
         paymentStatus:"pending",
         paymentExpiry: new Date(Date.now() + 15 * 60 * 1000),
     })
+
     await booking.save();
     req.flash("success","Booking created! Please complete your payment.");
     return res.redirect(`/bookings/${booking._id}`);
