@@ -121,7 +121,7 @@ module.exports.showBooking = async(req,res)=>{
         req.flash("error", "Booking not found. Please try again.");
         return res.redirect(`/bookings`);
     }
-    if(!(user.equals(booking.user._id))){
+    if(!booking.user || !user.equals(booking.user._id)){
         req.flash("error", "You are not authorized to view this booking.");
         return res.redirect("/bookings");
     }
@@ -132,6 +132,7 @@ module.exports.cancelBooking = async(req,res)=>{
     let {id} = req.params;
     let user = req.user._id;
     const booking = await Booking.findOne({_id:id,user:user}).populate({path:"listing",populate:{path:"owner"}});
+
     if(!booking){
         req.flash("error", "Booking not found. Please try again.");
         return res.redirect(`/bookings`);
@@ -144,15 +145,17 @@ module.exports.cancelBooking = async(req,res)=>{
         }
         booking.status = "cancelled";
         await booking.save();
-        await Notification.create({
-            recipient:booking.listing.owner._id,
-            type:"cancellation",
-            message:"A guest has cancel their reservation.",
-            link:`/host/bookings/${booking._id}`,
-        })
-        req.flash("success", "Your reservation has been cancelled by succesfully.");
+        if(booking.listing?.owner?._id){
+            await Notification.create({
+                recipient:booking.listing.owner._id,
+                type:"cancellation",
+                message:"A guest has cancelled their reservation.",
+                link:`/host/bookings/${booking._id}`,
+            })
+        }
+        req.flash("success", "Your reservation has been cancelled successfully.");
     }else{
-        req.flash("error", "This reservation cannot be canclled.");
+        req.flash("error", "This reservation cannot be cancelled.");
     }
     res.redirect(`/bookings/${req.params.id}`);
 }
