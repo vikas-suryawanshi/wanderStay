@@ -601,6 +601,12 @@ module.exports.createCashfreeRefund = async(req,res)=>{
             message:"Booking not found."
         });
     }
+    if(!booking.listing || !booking.listing.owner){
+        return res.status(400).json({
+            success:false,
+            message:"Booking listing or owner information is unavaiable.",
+        });
+    }
     if(!booking.listing.owner.equals(req.user._id)){
         return res.status(403).json({
             success:false,
@@ -667,65 +673,136 @@ module.exports.createCashfreeRefund = async(req,res)=>{
     const refundRequest = {
         refund_amount:refundAmount,
         refund_id:refundId,
-        refund_note:"SUCCESS",
+        refund_note:"Booking cancellation refund.",
         refund_speed:"STANDARD"
     };
 
-    try{
+    let refundData;
+    try {
         const refundResponse = await cashfree.PGOrderCreateRefund(
             lockedBooking.cashfreeRefundOrderId,
             refundRequest,
             null,
             null
         );
-        const refundData = refundResponse.data;
 
-        const finalRefundId = refundData.refund_id || refundId;
-        const finalRefundStatus = String(
-            refundData.refund_status || "PENDING"
-        ).toUpperCase();
+        refundData = refundResponse?.data;
 
-        lockedBooking.cashfreeRefundId = finalRefundId;
-        lockedBooking.cashfreeRefundStatus = finalRefundStatus;
-        lockedBooking.cashfreeRefundLock = false;
-
-        if(finalRefundStatus === "SUCCESS"){
-            lockedBooking.paymentStatus = "refunded";
-        }else if(finalRefundStatus === "FAILED"){
-            lockedBooking.paymentStatus = "refund_pending";
+        if (!refundData || typeof refundData !== "object") {
+            throw new Error("Invalid Cashfree refund response.");
         }
-        await lockedBooking.save();
 
-        await ensureRefundNotifications(
-            booking,
-            finalRefundId,
-            finalRefundStatus,
-        )
-
-        req.flash("success","Refund initiated successfully. Refund is being processed.");
-        return res.redirect(`/host/bookings/${booking._id}`);
-    }catch(error){
+    } catch (error) {
         console.error(
-            "Cashfree Refund Error:",
+            "Cashfree Refund API Error:",
             error.response?.data || error.message
         );
 
-        // Release lock, but keep PENDING status to prevent duplicate refunds
+        // Keep PENDING because Cashfree may have created the refund.
         await Booking.updateOne(
             {
-                _id:bookingId,
-                cashfreeRefundId:refundId
+                _id: bookingId,
+                cashfreeRefundId: refundId,
+                cashfreeRefundStatus: "PENDING"
             },
             {
-                $set:{
-                    cashfreeRefundLock:false,
-                    cashfreeRefundStatus:"FAILED"
-                },
+                $set: {
+                    cashfreeRefundLock: false
+                }
             }
         );
-        req.flash("error", "Unable to initiate refund. Please try again.");
+
+        req.flash(
+            "error",
+            "Refund status could not be confirmed. Please verify before retrying."
+        );
+
         return res.redirect(`/host/bookings/${booking._id}`);
     }
+
+    const finalRefundId = refundData.refund_id || refundId;
+
+    const finalRefundStatus = String(
+        refundData.refund_status || ""
+    ).toUpperCase();
+
+    if (!["PENDING", "SUCCESS", "FAILED"].includes(finalRefundStatus)) {
+        await Booking.updateOne(
+            {
+                _id: bookingId,
+                cashfreeRefundId: refundId,
+                cashfreeRefundStatus: "PENDING"
+            },
+            {
+                $set: {
+                    cashfreeRefundLock: false
+                }
+            }
+        );
+
+        req.flash(
+            "error",
+            "Unrecognized refund status. Please verify the refund."
+        );
+
+        return res.redirect(`/host/bookings/${booking._id}`);
+    }
+
+    // Update confirmed refund result
+    const updateFields = {
+        cashfreeRefundId: finalRefundId,
+        cashfreeRefundStatus: finalRefundStatus,
+        cashfreeRefundLock: false
+    };
+
+    if (finalRefundStatus === "SUCCESS") {
+        updateFields.paymentStatus = "refunded";
+    } else if (finalRefundStatus === "FAILED") {
+        updateFields.paymentStatus = "refund_pending";
+    }
+
+    const updatedBooking = await Booking.findOneAndUpdate(
+        {
+            _id: bookingId,
+            cashfreeRefundId: refundId,
+            cashfreeRefundStatus: "PENDING"
+        },
+        {
+            $set: updateFields
+        },
+        { new: true }
+    );
+
+    if (!updatedBooking) {
+        console.error("Refund database update needs reconciliation:", bookingId);
+
+        req.flash(
+            "error",
+            "Refund submitted. Please verify its current status."
+        );
+
+        return res.redirect(`/host/bookings/${booking._id}`);
+    }
+
+    // Notification errors must not change refund status
+    try {
+        await ensureRefundNotifications(
+            updatedBooking,
+            finalRefundId,
+            finalRefundStatus
+        );
+    } catch (error) {
+        console.error("Refund Notification Error:", error.message);
+    }
+
+    req.flash(
+        finalRefundStatus === "FAILED" ? "error" : "success",
+        finalRefundStatus === "FAILED"
+            ? "Cashfree reported that the refund failed."
+            : "Refund request submitted. Refund is being processed."
+    );
+
+    return res.redirect(`/host/bookings/${booking._id}`);
 };
 
 
