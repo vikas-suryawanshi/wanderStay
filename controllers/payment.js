@@ -118,7 +118,10 @@ module.exports.verifyCashfreePayment = async(req,res) => {
     }
 
     const booking = await Booking.findOne({
-        cashfreeOrderId: order_id
+        $or: [
+            { cashfreeOrderId: order_id},
+            { cashfreeOrderIds: order_id}
+        ],
     }).populate({
         path:"listing",
         populate: { path: "owner"}
@@ -128,7 +131,10 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         req.flash("error", "Booking not found.");
         return res.redirect("/bookings");
     }
-
+    if(!booking.user){
+        req.flash("error","Booking user information is unavailable.");
+        return res.redirect("/bookings");
+    }
     if(booking.user.toString() !== req.user._id.toString()) {
         req.flash("error", "You are not authorized to verify this payment.");
         return res.redirect("/bookings");
@@ -142,6 +148,10 @@ module.exports.verifyCashfreePayment = async(req,res) => {
         const orderResponse = await cashfree.PGFetchOrder(order_id);
         const order = orderResponse.data;
 
+        if(!order || !order.order_status || !Number.isFinite(Number(order.order_amount)) || Number(order.order_amount) <= 0|| !order.order_currency){
+            throw new Error("Invalid Cashfree order resonse.");
+        }
+
         if(order.order_status !== "PAID") {
             req.flash("error", "Payment is not completed yet. Please try again.");
             return res.redirect(`/bookings/${booking._id}`);
@@ -149,12 +159,16 @@ module.exports.verifyCashfreePayment = async(req,res) => {
 
         const paymentsResponse = await cashfree.PGOrderFetchPayments(order_id);
 
+        if(!Array.isArray(paymentsResponse.data)){
+            throw new Error("Invalid Cashfree payment response.");
+        }
+
         const successfulPayment = paymentsResponse.data.find(
             payment => payment.payment_status === "SUCCESS"
         );
-
-        if(!successfulPayment) {
-            req.flash("error", "Successful payment could not be verified.");
+        
+        if(!successfulPayment?.cf_payment_id) {
+            req.flash("error", "Payment ID  could not be verified.");
             return res.redirect(`/bookings/${booking._id}`);
         }
 
