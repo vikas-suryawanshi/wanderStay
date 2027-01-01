@@ -3,6 +3,9 @@ module.exports = async (booking) => {
     const bookingId = booking._id;
 
     const guestId = booking.user?._id || booking.user;
+    if(!guestId){
+        throw new Error("Booking guest information is unavailable.")
+    };
     const hostId = booking.listing?.owner?._id || booking.listing?.owner;
 
     const notifications = [
