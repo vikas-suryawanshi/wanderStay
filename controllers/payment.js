@@ -228,13 +228,24 @@ module.exports.verifyCashfreePayment = async(req,res) => {
 };
 
 
+
 module.exports.cashfreeWebhook = async (req, res) => {
     const signature = req.headers["x-webhook-signature"];
     const timestamp = req.headers["x-webhook-timestamp"];
 
-    if (!signature || !timestamp || !req.rawBody) {
+    // Validate webhook headers and raw body.
+    if (
+        !signature ||
+        !timestamp ||
+        typeof req.rawBody !== "string" ||
+        !req.rawBody.trim()
+    ) {
         return res.status(400).send("Missing webhook data.");
     }
+
+    let event;
+
+    // Step 1: Verify Cashfree signature.
     try {
         const webhookEvent = cashfree.PGVerifyWebhookSignature(
             signature,
@@ -242,113 +253,228 @@ module.exports.cashfreeWebhook = async (req, res) => {
             timestamp
         );
 
-        console.log("Verified Cashfree Webhook:", webhookEvent);
-        const event = webhookEvent.object;
-        const eventType = event.type;
-        const orderId = event.data?.order?.order_id;
-        const paymentId = event.data?.payment?.cf_payment_id;
-        const paymentStatus = event.data?.payment?.payment_status;
-        const paymentAmount = event.data?.payment?.payment_amount;
-        console.log("Event Type:", event.type);
-        console.log("Event Data:", event.data);
-        console.log("Payment Status:", paymentStatus);
-        console.log("Payment Id:", paymentId);
-        console.log("Paymnet Amount:", paymentAmount);
+        event = webhookEvent?.object;
 
-        // handle refund status
-        if (eventType === "REFUND_STATUS_WEBHOOK" || eventType === "AUTO_REFUND_STATUS_WEBHOOK") {
+        if (
+            !event ||
+            typeof event.type !== "string" ||
+            !event.type.trim()
+        ) {
+            return res.status(400).json({
+                received: false,
+                message: "Invalid webhook event."
+            });
+        }
+    } catch (error) {
+        console.error(
+            "Cashfree Webhook Signature Error:",
+            error.message
+        );
+
+        return res.status(400).send("Invalid webhook signature.");
+    }
+
+    const eventType = event.type;
+
+    console.log("Cashfree webhook received:", eventType);
+
+    try {
+        // Step 2: Handle refund status webhooks.
+        if (
+            eventType === "REFUND_STATUS_WEBHOOK" ||
+            eventType === "AUTO_REFUND_STATUS_WEBHOOK"
+        ) {
             const refund = event.data?.refund;
+
             const refundId = refund?.refund_id;
-            const refundOrderId = event.data?.order?.order_id;
-            const refundStatus = refund?.refund_status?.toUpperCase();
-            if (!refund || !refundId || !refundOrderId ||!["PENDING","SUCCESS","FAILED"].includes(refundStatus)) {
+
+            const refundOrderId =
+                event.data?.order?.order_id || refund?.order_id;
+
+            const refundStatus = String(
+                refund?.refund_status || ""
+            ).toUpperCase();
+
+            if (
+                !refund ||
+                !refundId ||
+                !refundOrderId ||
+                !["PENDING", "SUCCESS", "FAILED"].includes(refundStatus)
+            ) {
                 return res.status(400).json({
                     received: false,
                     message: "Invalid refund webhook data."
                 });
             }
+
             const updateFields = {
-                cashfreeRefundStatus:refundStatus,
-                cashfreeRefundLock:false,
-                ...(refundStatus === "SUCCESS" && {paymentStatus:"refunded"}),
-                ...(refundStatus === "FAILED" && {paymentStatus:"refund_pending"}),
+                cashfreeRefundStatus: refundStatus,
+                cashfreeRefundLock: false,
+                ...(refundStatus === "SUCCESS" && {
+                    paymentStatus: "refunded"
+                }),
+                ...(refundStatus === "FAILED" && {
+                    paymentStatus: "refund_pending"
+                })
             };
+
             const updateBooking = await Booking.findOneAndUpdate(
                 {
-                    cashfreeRefundOrderId:refundOrderId,
-                    cashfreeRefundId:refundId,
-                    cashfreeRefundStatus: { $ne: "SUCCESS"},
+                    cashfreeRefundOrderId: refundOrderId,
+                    cashfreeRefundId: refundId,
+                    cashfreeRefundStatus: { $ne: "SUCCESS" }
                 },
                 {
-                    $set:updateFields,
+                    $set: updateFields
                 },
-                {new:true},
+                {
+                    new: true
+                }
             ).populate({
-                path:"listing",
-                populate:{ path: "owner"}
-            })
-            if(!updateBooking){
-                console.log("Booking not found for refund:", refundId);
+                path: "listing",
+                populate: {
+                    path: "owner"
+                }
+            });
+
+            // Retry notification creation for already processed refunds.
+            if (!updateBooking) {
+                const existingBooking = await Booking.findOne({
+                    cashfreeRefundOrderId: refundOrderId,
+                    cashfreeRefundId: refundId
+                }).populate({
+                    path: "listing",
+                    populate: {
+                        path: "owner"
+                    }
+                });
+
+                if (existingBooking) {
+                    await ensureRefundNotifications(
+                        existingBooking,
+                        refundId,
+                        existingBooking.cashfreeRefundStatus
+                    );
+                } else {
+                    console.log(
+                        "Booking not found for refund:",
+                        refundId
+                    );
+                }
+
                 return res.status(200).json({
                     received: true,
-                    message: "Booking not found for refund."
+                    message: "Refund already processed or booking not found."
                 });
             }
+
             await ensureRefundNotifications(
                 updateBooking,
                 refundId,
-                refundStatus,
-            )
+                refundStatus
+            );
+
+            console.log(
+                "Refund webhook processed:",
+                refundId,
+                refundStatus
+            );
+
             return res.status(200).json({
                 received: true,
                 message: `Refund ${refundStatus.toLowerCase()} status processed.`
             });
         }
 
-        if(
-            eventType !== "PAYMENT_SUCCESS_WEBHOOK" || paymentStatus !== "SUCCESS"
-        ){
+        // Step 3: Ignore unrelated webhook events.
+        if (eventType !== "PAYMENT_SUCCESS_WEBHOOK") {
             return res.status(200).json({
-                success:true,
-                message:"event ignored.",
+                received: true,
+                message: "Event ignored."
             });
         }
 
-        const booking =  await Booking.findOne(
-            {
-                $or: [
-                {cashfreeOrderIds:orderId},
-                {cashfreeOrderId:orderId},
-                ]
-            }
-        ).populate({
-            path:"listing",
-            populate:{
-                path:"owner",
-            },
-        });
-        if(!booking){
-            console.log("Booking not found for order id:",orderId);
-            return res.status(200).json({
-                received:true,
-                message:"Booking not found.",
-            });
-        }
-        const expectedAmount = Math.round(Number(booking.totalPrice) * 100);
-        const receivedAmount = Math.round(Number(paymentAmount) * 100);
+        // Step 4: Extract and validate successful payment details.
+        const payment = event.data?.payment;
+
+        const orderId = event.data?.order?.order_id;
+
+        const paymentId = payment?.cf_payment_id;
+
+        const paymentStatus = payment?.payment_status;
+
+        const paymentAmount = Number(payment?.payment_amount);
+
+        const paymentCurrency = String(
+            payment?.payment_currency ||
+            event.data?.order?.order_currency ||
+            ""
+        ).toUpperCase();
 
         if (
-            !Number.isFinite(receivedAmount) ||
+            !orderId ||
+            !paymentId ||
+            paymentStatus !== "SUCCESS" ||
+            !Number.isFinite(paymentAmount) ||
+            paymentAmount <= 0 ||
+            paymentCurrency !== "INR"
+        ) {
+            return res.status(400).json({
+                received: false,
+                message: "Invalid successful payment data."
+            });
+        }
+
+        // Step 5: Find the associated booking.
+        const booking = await Booking.findOne({
+            $or: [
+                { cashfreeOrderIds: orderId },
+                { cashfreeOrderId: orderId }
+            ]
+        }).populate({
+            path: "listing",
+            populate: {
+                path: "owner"
+            }
+        });
+
+        if (!booking) {
+            console.log("Booking not found for order:", orderId);
+
+            return res.status(200).json({
+                received: true,
+                message: "Booking not found."
+            });
+        }
+
+        // Step 6: Verify the expected booking amount.
+        const expectedAmount = Math.round(
+            Number(booking.totalPrice) * 100
+        );
+
+        const receivedAmount = Math.round(paymentAmount * 100);
+
+        if (
+            !Number.isFinite(expectedAmount) ||
+            expectedAmount <= 0 ||
             expectedAmount !== receivedAmount
         ) {
-            console.log("Payment amount mismatch!");
+            console.error(
+                "Payment amount mismatch for booking:",
+                booking._id
+            );
 
             return res.status(400).json({
                 received: false,
                 message: "Payment amount mismatch."
             });
         }
-        if(booking.status === "cancelled" && booking.paymentStatus === "pending"){
+
+        // Step 7: Handle payment received after booking cancellation.
+        if (
+            booking.status === "cancelled" &&
+            booking.paymentStatus === "pending"
+        ) {
             const refundBooking = await Booking.findOneAndUpdate(
                 {
                     _id: booking._id,
@@ -359,74 +485,109 @@ module.exports.cashfreeWebhook = async (req, res) => {
                     $set: {
                         paymentStatus: "refund_pending",
                         cashfreePaymentId: String(paymentId),
-                        cashfreeRefundOrderId:orderId,
+                        cashfreeRefundOrderId: orderId
                     }
                 },
-                { new: true }
+                {
+                    new: true
+                }
             );
 
-            if(!refundBooking){
+            if (!refundBooking) {
                 return res.status(200).json({
                     received: true,
                     message: "Late payment already processed."
                 });
             }
 
-            console.log("Late payment detected. Refund required:", booking._id);
+            console.log(
+                "Late payment recorded for refund:",
+                booking._id
+            );
 
             return res.status(200).json({
                 received: true,
                 message: "Late payment recorded for refund."
             });
         }
+
+        // Step 8: Confirm the booking atomically.
         const updatedBooking = await Booking.findOneAndUpdate(
-        {
-            _id: booking._id,
-            status: "pending",
-            paymentStatus: "pending"
-        },
-        {
-            $set: {
-                paymentStatus: "paid",
-                status: "confirmed",
-                cashfreePaymentId: String(paymentId)
-            }
-        },
-        { new: true }
-        ).populate({
-            path:"listing",
-            populate:{
-                path:"owner",
+            {
+                _id: booking._id,
+                status: "pending",
+                paymentStatus: "pending"
             },
+            {
+                $set: {
+                    paymentStatus: "paid",
+                    status: "confirmed",
+                    cashfreePaymentId: String(paymentId)
+                }
+            },
+            {
+                new: true
+            }
+        ).populate({
+            path: "listing",
+            populate: {
+                path: "owner"
+            }
         }).populate("user");
 
+        // Step 9: Handle duplicate or concurrent payment webhooks.
         if (!updatedBooking) {
-            const latestBooking = await Booking.findById(booking._id).populate({
-                path:"listing",
-                populate:{path:"owner"},
-            });
-            if(latestBooking?.paymentStatus === "paid" && latestBooking?.status === "confirmed"){
+            const latestBooking = await Booking.findById(
+                booking._id
+            ).populate({
+                path: "listing",
+                populate: {
+                    path: "owner"
+                }
+            }).populate("user");
+
+            if (
+                latestBooking?.paymentStatus === "paid" &&
+                latestBooking?.status === "confirmed"
+            ) {
                 await ensureBookingNotifications(latestBooking);
+
                 return res.status(200).json({
-                    received:true,
-                    message:"Booking already confirmed; notification checked."
+                    received: true,
+                    message: "Booking already confirmed; notification checked."
                 });
             }
+
             return res.status(200).json({
                 received: true,
                 message: "Booking already processed."
             });
         }
+
+        // Step 10: Create guest and host notifications.
         await ensureBookingNotifications(updatedBooking);
-        console.log("Booking confirmed succesfully:", updatedBooking._id);
+
+        console.log(
+            "Booking confirmed successfully:",
+            updatedBooking._id
+        );
+
         return res.status(200).json({
-            success:true,
-            message:"Booking confirmed and notifications created."
-        })
+            received: true,
+            message: "Booking confirmed and notifications created."
+        });
 
     } catch (error) {
-        console.error("Cashfree Webhook Error:", error);
-        return res.status(400).send("Webhook processing failed.");
+        console.error(
+            "Cashfree Webhook Processing Error:",
+            error.response?.data || error.message
+        );
+
+        // Temporary processing errors should be retryable.
+        return res.status(500).json({
+            received: false,
+            message: "Webhook processing failed. Please retry."
+        });
     }
 };
 
