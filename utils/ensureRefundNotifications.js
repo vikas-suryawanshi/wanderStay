@@ -9,10 +9,16 @@ const ensureRefundNotifications = async (booking, refundId, refundStatus) => {
     };
 
     if (!messages[status]) return;
+    if(!refundId || typeof refundId !== "string"){
+        throw new Error("Valid refund ID is required for notifications.");
+    }
 
     const bookingId = booking._id;
     const guestId = booking.user?._id || booking.user;
     const hostId = booking.listing?.owner?._id || booking.listing?.owner;
+    if(!guestId){
+        throw new Error("Booking guest information is unavailable.");
+    }
 
     const notifications = [
         {
