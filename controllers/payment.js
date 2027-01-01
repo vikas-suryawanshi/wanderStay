@@ -15,6 +15,13 @@ module.exports.createCashfreeOrder = async(req,res)=>{
             message: "Booking not found."
         });
     }
+    if(!booking.user){
+        return res.status(400).json({
+            success:false,
+            message:"Booking user details are unavailable."
+        })
+    }
+
     if(booking.user._id.toString() !== req.user._id.toString()){
         return res.status(403).json({
             success:false,
@@ -87,6 +94,9 @@ module.exports.createCashfreeOrder = async(req,res)=>{
     const cashfreeOrder = response.data;
 
     booking.cashfreeOrderId = cashfreeOrder.order_id;
+    if(!Array.isArray(booking.cashfreeOrderIds)){
+        booking.cashfreeOrderIds = [];
+    }
     if(!booking.cashfreeOrderIds.includes(cashfreeOrder.order_id)){
         booking.cashfreeOrderIds.push(cashfreeOrder.order_id);
     }
