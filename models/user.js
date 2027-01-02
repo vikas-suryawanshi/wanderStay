@@ -19,6 +19,7 @@ const userSchema = new Schema({
     },
     location:{
         type:String,
+        trim:true,
     },
     phone:{
         type:String,
@@ -28,6 +29,7 @@ const userSchema = new Schema({
     },
     bio:{
         type:String,
+        trim:true,
     },
     dateOfBirth:{
         type:Date,
