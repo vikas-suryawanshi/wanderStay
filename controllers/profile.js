@@ -44,32 +44,36 @@ module.exports.updateProfile = async (req, res) => {
     }else{
         unsetData.phone = 1;
     };
+
     if (normalizedLocation) {
         newData.location = normalizedLocation;
     }else{
         unsetData.location = 1;
-    }
+    };
+
     if (normalizedBio) {
         newData.bio = normalizedBio;
     }else{
         unsetData.bio = 1;
-    }
+    };
+
     if (dateOfBirth) {
         newData.dateOfBirth = dateOfBirth;
     }else{
         unsetData.dateOfBirth = 1;
-    }
+    };
+
     if (gender) {
         newData.gender = gender;
     }else{
         unsetData.gender = 1;
-    }
+    };
     if (req.file) {
         newData.image = {
             url: req.file.path,
             filename: req.file.filename
         };
-    }
+    };
 
     let updateProfile = await User.findByIdAndUpdate(
         req.user._id,
