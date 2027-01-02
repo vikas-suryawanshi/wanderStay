@@ -22,8 +22,19 @@ module.exports.createReview = async(req,res)=>{
 module.exports.destroyReview = async(req,res)=>{
     let {id, reviewId}=req.params;
 
-    await Listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});
+    let listing = await Listing.findById(id);
+    if(!listing){
+        req.flash("error","Listing not found.");
+        return res.redirect("/listings");
+    }
+    if(!listing.reviews.some(review => review.equals(reviewId))){
+        req.flash("error","Review not found.");
+        return res.redirect(`/listings/${id}`);
+    }
+
     await Review.findByIdAndDelete(reviewId);
-    req.flash("success","Review deleted succesfully");
+    listing.reviews.pull(reviewId);
+    await listing.save();
+    req.flash("success","Review deleted successfully!");
     res.redirect(`/listings/${id}`)
 };
